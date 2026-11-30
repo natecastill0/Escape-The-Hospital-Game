@@ -3,7 +3,7 @@ alert("Welcome to Room 4, use WASD to move, E to interact, you have 2 minutes, v
 let hasRun = false;
 let vaccinated = false;
 let dialogueTimer = null;
-
+let counter = 0;
 rooms.room4 = {
   playerStart: 66,
   doorTiles: {
@@ -28,10 +28,12 @@ rooms.room4 = {
   },
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {
+      document.getElementById("t21").classList.remove("interactable");
       document.getElementById("vaccineModal").classList.remove("hidden");
       document.getElementById("itemDiv").classList.add("hidden");
     }
     else if (name == "Guy_With_Leg") {
+      document.getElementById("t27").classList.remove("interactable");
       if (document.getElementById("itemSlot").getAttribute("src") == "") {
         dialogueThing(listOfDialogue[0]);
       }else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/knife.png" && vaccinated == false) {
@@ -45,9 +47,17 @@ rooms.room4 = {
       } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/blueVaccine.png") {
         dialogueThing(listOfDialogue[2]);
         vaccinated = true;
+      } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/legItem.png") {
+        dialogueThing(listOfDialogue[4]);
       } else if (document.getElementById("itemSlot").getAttribute("src") != "overlay/blueVaccine.png") {
-        timeLeft = timeLeft - 15;
+        if (counter == 0) {
+          timeLeft = timeLeft / 2;
+          counter ++;
+        } else {
+          timeLeft = timeLeft - 20;
+        }
         dialogueThing(listOfDialogue[3]);
+        Math.floor(timeLeft);
       } 
     }
     else if (name == "left_table" || name == "right_table") {
@@ -64,10 +74,16 @@ rooms.room4 = {
   }
 };
 
+window.addEventListener("load", function() {
+  document.getElementById("t21").classList.add("interactable");
+  document.getElementById("t27").classList.add("interactable");
+});
+
 const listOfDialogue = ["It's unfortunate this guy passed away in this dump, though to not end up like this I must take his robotic leg!", 
                         "Before cutting his leg off, I must make sure to vaccinate the area!",
                         "I have done it! I now need the scalpel to cut off his leg and take it with me!",
-                        "I injected the wrong vaccine! I am running out of time."];
+                        "I injected the wrong vaccine! I am running out of time.",
+                        "I now have his leg! I must leave now."];
 
 
 function dialogueThing(passedDialogue) {
