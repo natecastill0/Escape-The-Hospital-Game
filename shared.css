@@ -18,6 +18,15 @@ body {
   display: none !important;
 }
 
+.timer {
+  position: absolute;
+  top: 5%;
+  right: 4%;
+  font-size: xx-large;
+  color: white;
+  z-index: 10;
+}
+
 .dialogueStyle {
   position: absolute;
   top: 75%;
