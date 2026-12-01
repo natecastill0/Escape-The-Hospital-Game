@@ -9,10 +9,22 @@
 </head>
 <body>
   <div id="room" data-room="room4"></div>
-  
+
+  <div id="blackScreenCover" class="hidden" style = "position: absolute; background-color: black; width: 100vw; height: 100vh; z-index: 99; align-self: center"></div>
+
   <p style="position: absolute; top: 5%; right: 7%; font-size: xx-large; color: white; z-index: 10;">Time Remaining:</p>
   <p id="timer" class="timer">120</p>
   
+  <div id="clipboardModal" class="modal center-content hidden" style="background-color: #D6C047;">
+    <span class="close" onclick="closeClipBoard()">&times;</span>
+    <p style="font-size: xx-large; color: black;">
+      Journal: <br>
+      -Test the different vaccines on patient 67. <br>
+      -Find a way to safely remove his leg for further testing on more competent patients. <br>
+      -Might just have to cleave the leg off, it isn't responding to commands... <br>
+      -Trial 5 ended in catastrophic failure. Oh well...
+    </p>
+  </div>
 
   <div id="dialogueBox" class="dialogueStyle center-content hidden">
     <p id ="dialogueText"></p>
@@ -59,6 +71,7 @@
       </div>
     </div>
   
+  <audio id="SPLAT" src="sounds/deathSplatSoundEffect.mp3"></audio>
   <audio id="equipSound" src="sounds/equipSound.mp3"></audio>
   <audio id="returnByDeath" src="sounds/returnByDeathSound.mp3"></audio>
   <script src="engine.js"></script>

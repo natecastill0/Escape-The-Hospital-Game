@@ -1,4 +1,5 @@
 //mark js
+//maybe make something in the corner that falls over and gas expands and then you have to be quick to escape
 alert("Welcome to Room 4, use WASD to move, E to interact, you have 2 minutes, vaccinate the guy and take his limb! good luck!");
 let hasRun = false;
 let vaccinated = false;
@@ -18,13 +19,15 @@ rooms.room4 = {
     18: "tiles/objects/left_table.png",
     19: "tiles/objects/right_table.png",
     91: "tiles/objects/makebead-32x32 (14).png",
-    92: "tiles/objects/makebead-32x32 (15).png"
+    92: "tiles/objects/makebead-32x32 (15).png",
+    114: "overlay/clipboard.png"
   },
   interactables: {
     21: "vaccine_cabinet",
     27: "Guy_With_Leg",
     18: "left_table",
-    19: "right_table"
+    19: "right_table",
+    114: "clipboard"
   },
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {
@@ -39,11 +42,15 @@ rooms.room4 = {
       }else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/knife.png" && vaccinated == false) {
         dialogueThing(listOfDialogue[1]);
       } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/knife.png" && vaccinated == true) {
-        alert("knife detected and vaccinated = true");
-        document.getElementById("itemDiv").classList.remove("hidden");
-        document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
-        removeLeg();
-        doorsToFloor();
+        document.getElementById("blackScreenCover").classList.remove("hidden");
+        document.getElementById("SPLAT").play();
+        setTimeout(() => {
+          document.getElementById("blackScreenCover").classList.add("hidden");
+          document.getElementById("itemDiv").classList.remove("hidden");
+          document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
+          removeLeg();
+          doorsToFloor();
+        }, 1250);
       } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/blueVaccine.png") {
         dialogueThing(listOfDialogue[2]);
         vaccinated = true;
@@ -71,6 +78,9 @@ rooms.room4 = {
         document.getElementById("itemSlot").setAttribute("src", "overlay/knife.png");
       }
     }
+   else if (name == "clipboard") {
+      openClipBoard();
+   } 
   }
 };
 
@@ -104,6 +114,14 @@ function skipDialogue() {
   document.getElementById("dialogueBox").classList.add("hidden");
   document.getElementById("dialogueText").textContent = "";
   hasRun = false;
+}
+
+function closeClipBoard() {
+  document.getElementById("clipboardModal").classList.add("hidden");
+}
+
+function openClipBoard() {
+  document.getElementById("clipboardModal").classList.remove("hidden");
 }
 
 let vaccineModal = true;
