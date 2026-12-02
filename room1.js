@@ -1,4 +1,4 @@
-// Each box needs one color. The clue below tells the player where each wire goes.
+
 const room1CorrectWires = {
   1: "yellow",
   2: "red",
