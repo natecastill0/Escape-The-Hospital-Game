@@ -38,6 +38,10 @@ rooms.room1 = {
     71: "fuse-box",
     18: "fuse-box"
   },
+  exits: {
+    8: {page: "room2.html", start: 136},
+    9: {page: "room2.html", start: 137},
+  },
   onInteract: function (name) {
     if (name === "fuse-box") {
       room1FuseBox();
