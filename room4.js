@@ -30,9 +30,9 @@ rooms.room4 = {
     114: "clipboard"
   },
   exits: {
-    49: {page: "room2.html", start: 80},
-    65: {page: "room2.html", start: 80},
-    81: {page: "room2.html", start: 80}
+    49: {page: "room2.html", start: 79},
+    65: {page: "room2.html", start: 79},
+    81: {page: "room2.html", start: 79}
   },
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {
@@ -53,8 +53,8 @@ rooms.room4 = {
           document.getElementById("blackScreenCover").classList.add("hidden");
           document.getElementById("itemDiv").classList.remove("hidden");
           document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
-          removeLeg();
-          doorsToFloor();
+          finishRoom4();
+          sessionStorage.setItem("room4", "done");
         }, 1250);
       } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/blueVaccine.png") {
         dialogueThing(listOfDialogue[2]);
@@ -250,6 +250,22 @@ function doorsToFloor() {
     tile.classList.add("floor");
   });
 }
+
+// Leg taken: doors open and the timer stops
+function finishRoom4() {
+  removeLeg();
+  doorsToFloor();
+  clearInterval(timerInterval);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (sessionStorage.getItem("room4") === "done") {
+    vaccinated = true;
+    document.getElementById("itemDiv").classList.remove("hidden");
+    document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
+    finishRoom4();
+  }
+});
 
 function removeLeg() {
   const tile = document.getElementById("t27");

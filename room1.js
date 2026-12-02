@@ -5,7 +5,8 @@ const room1CorrectWires = {
 };
 
 let room1SelectedWire = "";
-let room1ConnectedBoxes = [];
+// Saved so it is still solved when you come back
+let room1ConnectedBoxes = JSON.parse(sessionStorage.getItem("room1Boxes")) || [];
 let room1CurrentBox = 0;
 
 rooms.room1 = {
@@ -39,8 +40,8 @@ rooms.room1 = {
     71: "fuse-box-3"
   },
   exits: {
-    8: {page: "room2.html", start: 136},
-    9: {page: "room2.html", start: 137},
+    8: {page: "room2.html", start: 120},
+    9: {page: "room2.html", start: 121},
   },
   onInteract: function (name) {
     if (name.startsWith("fuse-box-")) {
@@ -115,11 +116,9 @@ function room1ConnectWire(boxNumber) {
     return;
   }
 
-  const box = document.getElementById("room1-box-" + boxNumber);
-  box.classList.add("connected");
-  box.textContent = "Box " + boxNumber + " - connected";
-  document.getElementById("room1-wire-" + room1SelectedWire).disabled = true;
   room1ConnectedBoxes.push(boxNumber);
+  sessionStorage.setItem("room1Boxes", JSON.stringify(room1ConnectedBoxes));
+  room1MarkConnected(boxNumber);
   room1SelectedWire = "";
   room1HighlightWire("");
 
@@ -131,6 +130,22 @@ function room1ConnectWire(boxNumber) {
     room1ShowMessage("Correct! Box " + boxNumber + " is done. Find the other fuse boxes.");
   }
 }
+
+function room1MarkConnected(boxNumber) {
+  const box = document.getElementById("room1-box-" + boxNumber);
+  box.classList.add("connected");
+  box.textContent = "Box " + boxNumber + " - connected";
+  document.getElementById("room1-wire-" + room1CorrectWires[boxNumber]).disabled = true;
+}
+
+// Put saved progress back after engine.js has built the tiles
+document.addEventListener("DOMContentLoaded", function () {
+  room1ConnectedBoxes.forEach(room1MarkConnected);
+
+  if (room1PowerIsOn()) {
+    room1OpenDoors();
+  }
+});
 
 function room1OpenDoors() {
   const doorTiles = rooms.room1.doorTiles;

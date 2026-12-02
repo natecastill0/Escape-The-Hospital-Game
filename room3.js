@@ -8,7 +8,7 @@ const room3Images = {
   fridgeSrl: "overlay/fridge-scroll.png"
 };
 
-let room3DeskSolved = false;
+let room3DeskSolved = sessionStorage.getItem("room3Desk") === "solved";
 
 rooms.room3 = {
   playerStart: 80,
@@ -63,9 +63,9 @@ rooms.room3 = {
     127: "mop"
   },
   exits: {
-    64: { page: "room2.html", start: 65 },
-    80: { page: "room2.html", start: 65 },
-    96: { page: "room2.html", start: 65 }
+    64: { page: "room2.html", start: 66 },
+    80: { page: "room2.html", start: 66 },
+    96: { page: "room2.html", start: 66 }
   },
   onInteract: function (name) {
     if (name === "desk") {
@@ -78,6 +78,9 @@ rooms.room3 = {
   },
   onAction: mopFloor
 };
+
+// Put back the floor the way you left it (mopped or not)
+Object.assign(rooms.room3.doorTiles, JSON.parse(sessionStorage.getItem("room3Floor")));
 
 window.addEventListener("load", function () {
   setTimeout(function () {
@@ -104,6 +107,7 @@ async function room3CheckPassword() {
 
   if (entry === password) {
     room3DeskSolved = true;
+    sessionStorage.setItem("room3Desk", "solved");
     modalImage.src = room3Images.compCorrect;
 
     await room3Sleep(500);
@@ -139,6 +143,8 @@ function mopFloor() {
 
       rooms.room3.doorTiles[playerTile] = "floorBlood";
     }
+
+    sessionStorage.setItem("room3Floor", JSON.stringify(rooms.room3.doorTiles));
   }
 }
 

@@ -24,9 +24,13 @@ const turn = { "─": "│", "│": "─", "└": "┌", "┌": "┐", "┐": "�
 const solution = "──┐┌─┘└──";
 const wires = Array.from("││┘┐│└┌││");
 
-let partsFound = 0;
-let powered = false;
-let hasRobot = false;
+// Saved so progress is still there when you come back
+const saved = JSON.parse(sessionStorage.getItem("room2")) ||
+  { found: [], powered: false, hasRobot: false };
+
+function save() {
+  sessionStorage.setItem("room2", JSON.stringify(saved));
+}
 
 // Lets the player stand in the bottom door so its exit works
 walkableClasses.push("iron-door-left", "iron-door-middle", "iron-door-right");
@@ -34,19 +38,18 @@ walkableClasses.push("iron-door-left", "iron-door-middle", "iron-door-right");
 rooms.room2 = {
   playerStart: 57,
   doorTiles: {
-    8: "wood-door-left", 9: "wood-door-middle", 10: "wood-door-right",
     136: "iron-door-left", 137: "iron-door-middle", 138: "iron-door-right",
     49: "floor", 65: "floor", 81: "floor",  // left doorway
     64: "floor", 80: "floor", 96: "floor"   // right doorway
   },
   // Walk into the doorway, then keep walking outward to leave
   exits: {
-    136: { page: "room1.html", start: 8 },
-    137: { page: "room1.html", start: 9 },
-    138: { page: "room1.html", start: 9 },
-    49: { page: "room3.html", start: 64 },
-    65: { page: "room3.html", start: 80 },
-    81: { page: "room3.html", start: 96 },
+    136: { page: "room1.html", start: 24 },
+    137: { page: "room1.html", start: 25 },
+    138: { page: "room1.html", start: 25 },
+    49: { page: "room3.html", start: 63 },
+    65: { page: "room3.html", start: 79 },
+    81: { page: "room3.html", start: 95 },
     64: { page: "room4.html", start: 49 },
     80: { page: "room4.html", start: 65 },
     96: { page: "room4.html", start: 81 }
@@ -89,24 +92,30 @@ function place(element, x, y) {
   element.style.top = (y / rows) * 100 + "%";
 }
 
-function pickUpPart(name) {
+function removePart(name) {
   const tile = parts[name];
   document.getElementById("part-" + name).remove();
   delete rooms.room2.interactables[tile];
   blockedTiles.splice(blockedTiles.indexOf(tile), 1);
-  partsFound++;
-  showMessage("You picked up the " + name + " (" + partsFound + "/3).");
+}
+
+function pickUpPart(name) {
+  removePart(name);
+  saved.found.push(name);
+  save();
+  showMessage("You picked up the " + name + " (" + saved.found.length + "/3).");
 }
 
 function useTable() {
-  if (partsFound < 3) {
-    showMessage("Find all 3 robot parts first (" + partsFound + "/3).");
-  } else if (!powered) {
+  if (saved.found.length < 3) {
+    showMessage("Find all 3 robot parts first (" + saved.found.length + "/3).");
+  } else if (!saved.powered) {
     openModal("Click the tiles to connect the wire from the left of the top row to the right of the bottom row, using all 9.");
     document.getElementById("board").classList.remove("hidden");
     drawBoard();
-  } else if (!hasRobot) {
-    hasRobot = true;
+  } else if (!saved.hasRobot) {
+    saved.hasRobot = true;
+    save();
     document.querySelector("#room > .robot").remove();
     addRobot(player);
     showMessage("You picked up the robot.");
@@ -127,7 +136,8 @@ function drawBoard() {
       drawBoard();
 
       if (wires.join("") === solution) {
-        powered = true;
+        saved.powered = true;
+        save();
         buildRobot();
         showMessage("Power restored! Press E at the table again to take the robot.");
       }
@@ -170,5 +180,15 @@ document.addEventListener("DOMContentLoaded", function () {
     blockedTiles.push(tile);
   });
 
-  showMessage("Find the head, body and brain, then bring them to the operating bed. Press E to use things.");
+  saved.found.forEach(removePart);
+
+  if (saved.hasRobot) {
+    addRobot(player);
+  } else if (saved.powered) {
+    buildRobot();
+  }
+
+  if (saved.found.length === 0) {
+    showMessage("Find the head, body and brain, then bring them to the operating bed. Press E to use things.");
+  }
 });

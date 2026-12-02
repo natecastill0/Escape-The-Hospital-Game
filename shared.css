@@ -297,3 +297,36 @@ p {
 #modal-close:active {
   background-color: #600000;
 }
+
+/* Room 1 wire buttons */
+.room1-wire,
+.room1-box {
+  margin: 6px;
+  padding: 10px 18px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.red-wire {
+  background-color: #c62828;
+  color: white;
+}
+
+.blue-wire {
+  background-color: #1565c0;
+  color: white;
+}
+
+.yellow-wire {
+  background-color: #fdd835;
+  color: black;
+}
+
+.room1-wire.selected {
+  outline: 4px solid white;
+}
+
+.room1-wire:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
