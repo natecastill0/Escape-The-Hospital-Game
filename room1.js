@@ -40,7 +40,7 @@ rooms.room1 = {
   },
   onInteract: function (name) {
     if (name === "fuse-box") {
-      room1OpenFuseBox();
+      room1FuseBox();
     }
   }
 };
@@ -52,9 +52,6 @@ function room1FuseBox() {
   document.getElementById("room1-puzzle").classList.remove("hidden");
 }
 
-function room1OpenFuseBox() {
-  room1FuseBox();
-}
 
 function room1ShowMessage(message) {
   document.getElementById("room1-message").textContent = message;
