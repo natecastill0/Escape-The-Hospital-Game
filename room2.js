@@ -29,6 +29,16 @@ rooms.room2 = {
     91: "tiles/objects/makebead-32x32 (12).png",
     92: "tiles/objects/makebead-32x32 (13).png",
     108: "tiles/objects/makebead-32x32 (11).png",
-  }
+  },
+  exits: {
+    136: {page: "room1.html", start: 8},
+    137: {page: "room1.html", start: 9},
+    49: {page: "room3.html", start: 64},
+    65: {page: "room3.html", start: 80},
+    81: {page: "room3.html", start: 96},
+    64: {page: "room4.html", start: 49},
+    80: {page: "room4.html", start: 65},
+    96: {page: "room4.html", start: 81},
+  },
 };
 
