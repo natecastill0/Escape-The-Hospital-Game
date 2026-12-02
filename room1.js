@@ -1,4 +1,3 @@
-
 const room1CorrectWires = {
   1: "yellow",
   2: "red",
@@ -7,6 +6,7 @@ const room1CorrectWires = {
 
 let room1SelectedWire = "";
 let room1ConnectedBoxes = [];
+let room1CurrentBox = 0;
 
 rooms.room1 = {
   playerStart: 72,
@@ -34,39 +34,72 @@ rooms.room1 = {
   },
   objects: {},
   interactables: {
-    31: "fuse-box",
-    71: "fuse-box",
-    18: "fuse-box"
+    18: "fuse-box-1",
+    31: "fuse-box-2",
+    71: "fuse-box-3"
   },
   exits: {
     8: {page: "room2.html", start: 136},
     9: {page: "room2.html", start: 137},
   },
   onInteract: function (name) {
-    if (name === "fuse-box") {
-      room1FuseBox();
+    if (name.startsWith("fuse-box-")) {
+      room1FuseBox(Number(name.replace("fuse-box-", "")));
     }
   }
 };
 
-function room1FuseBox() {
-  room1SelectedWire = "";
-  room1ShowMessage("Choose a wire, then choose the box it belongs to.");
-  openModal("", null);
-  document.getElementById("room1-puzzle").classList.remove("hidden");
+function room1PowerIsOn() {
+  return room1ConnectedBoxes.length === Object.keys(room1CorrectWires).length;
 }
 
+// Each fuse box in the room only shows its own box button
+function room1FuseBox(boxNumber) {
+  room1CurrentBox = boxNumber;
+  openModal("", null);
+  document.getElementById("room1-puzzle").classList.remove("hidden");
+  room1SelectedWire = "";
+  room1HighlightWire("");
+
+  Object.keys(room1CorrectWires).forEach(function (number) {
+    const button = document.getElementById("room1-box-" + number);
+    button.classList.toggle("hidden", Number(number) !== boxNumber);
+  });
+
+  if (room1PowerIsOn()) {
+    room1ShowMessage("The power is already back on.");
+  } else if (room1ConnectedBoxes.includes(boxNumber)) {
+    room1ShowMessage("Box " + boxNumber + " is done. Find the other fuse boxes.");
+  } else {
+    room1ShowMessage("This is Box " + boxNumber + ". Choose a wire, then click the box.");
+  }
+}
 
 function room1ShowMessage(message) {
   document.getElementById("room1-message").textContent = message;
 }
 
+function room1HighlightWire(color) {
+  document.querySelectorAll(".room1-wire").forEach(function (wire) {
+    wire.classList.remove("selected");
+  });
+
+  if (color) {
+    document.getElementById("room1-wire-" + color).classList.add("selected");
+  }
+}
+
 function room1ChooseWire(color) {
   room1SelectedWire = color;
+  room1HighlightWire(color);
   room1ShowMessage("You picked the " + color + " wire. Now choose a fuse box.");
 }
 
 function room1ConnectWire(boxNumber) {
+  if (boxNumber !== room1CurrentBox) {
+    return;
+  }
+
   if (!room1SelectedWire) {
     room1ShowMessage("Pick a wire first.");
     return;
@@ -77,38 +110,46 @@ function room1ConnectWire(boxNumber) {
     return;
   }
 
-  if (room1CorrectWires[boxNumber] === room1SelectedWire) {
-    room1ConnectedBoxes.push(boxNumber);
-    document.getElementById("room1-box-" + boxNumber).classList.add("connected");
-    document.getElementById("room1-wire-" + room1SelectedWire).disabled = true;
-    room1SelectedWire = "";
+  if (room1CorrectWires[boxNumber] !== room1SelectedWire) {
+    room1ShowMessage("That wire does not go to this box. Try another wire.");
+    return;
+  }
 
-    if (room1ConnectedBoxes.length === 3) {
-      room1ShowMessage("All three wires are connected. The power is back on!");
-    } else {
-      room1ShowMessage("Correct! Pick another wire.");
-    }
+  const box = document.getElementById("room1-box-" + boxNumber);
+  box.classList.add("connected");
+  box.textContent = "Box " + boxNumber + " - connected";
+  document.getElementById("room1-wire-" + room1SelectedWire).disabled = true;
+  room1ConnectedBoxes.push(boxNumber);
+  room1SelectedWire = "";
+  room1HighlightWire("");
+
+  if (room1PowerIsOn()) {
+    room1ShowMessage("All three wires are connected. The power is back on!");
+    room1OpenDoors();
+    setTimeout(closeModal, 1500);
   } else {
-    room1ShowMessage("That wire does not go to this box. Try another box.");
+    room1ShowMessage("Correct! Box " + boxNumber + " is done. Find the other fuse boxes.");
   }
 }
 
-document.getElementById("room1-wire-red").addEventListener("click", function () {
-  room1ChooseWire("red");
-});
-document.getElementById("room1-wire-blue").addEventListener("click", function () {
-  room1ChooseWire("blue");
-});
-document.getElementById("room1-wire-yellow").addEventListener("click", function () {
-  room1ChooseWire("yellow");
+function room1OpenDoors() {
+  const doorTiles = rooms.room1.doorTiles;
+
+  for (const tileId in doorTiles) {
+    if (doorTiles[tileId].includes("door")) {
+      document.getElementById("t" + tileId).className = "tile floor";
+    }
+  }
+}
+
+["red", "blue", "yellow"].forEach(function (color) {
+  document.getElementById("room1-wire-" + color).addEventListener("click", function () {
+    room1ChooseWire(color);
+  });
 });
 
-document.getElementById("room1-box-1").addEventListener("click", function () {
-  room1ConnectWire(1);
-});
-document.getElementById("room1-box-2").addEventListener("click", function () {
-  room1ConnectWire(2);
-});
-document.getElementById("room1-box-3").addEventListener("click", function () {
-  room1ConnectWire(3);
+[1, 2, 3].forEach(function (boxNumber) {
+  document.getElementById("room1-box-" + boxNumber).addEventListener("click", function () {
+    room1ConnectWire(boxNumber);
+  });
 });

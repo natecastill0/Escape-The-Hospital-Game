@@ -5,6 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Room 2 - St. Eric Hospital</title>
   <link rel="stylesheet" href="shared.css">
+  <style>
+    #room { position: relative; isolation: isolate; image-rendering: pixelated; }
+    #player { position: relative; z-index: 2; }
+    .prop { position: absolute; }
+
+    /* Robot parts */
+    .part { position: absolute; width: 6.25%; height: 11.11%; }
+    .head { background: url("sprites/player.png") center / 100% 100%; clip-path: inset(25% 37.5% 50% 31.25%); }
+    .brain { background: url("tiles/objects/Brain.png") center / 75% 75% no-repeat; }
+    .body::after {
+      content: ""; position: absolute; left: 34%; top: 23%; width: 30%; height: 50%;
+      background: url("tiles/objects/hospital-props.png") 84.3053% 87.3532% / 1425% 853.0612% no-repeat;
+    }
+
+    /* Finished robot: head on top of body */
+    .robot { position: absolute; width: 6.25%; height: 11.11%; z-index: 1; }
+    .robot div { position: absolute; inset: 0; }
+    .robot .head { transform: translateY(-10%); z-index: 1; }
+    .robot .body { transform: translateY(17%); }
+    #player .robot { right: 0; bottom: 0; width: 70%; height: 70%; }
+
+    #board { display: grid; grid-template-columns: repeat(3, 80px); gap: 4px; margin-top: 10px; }
+    #board button { height: 80px; font: 60px monospace; cursor: pointer; }
+  </style>
 </head>
 <body>
   <div id="room" data-room="room2"></div>
@@ -13,6 +37,7 @@
     <div id="modal-box">
       <p id="modal-text"></p>
       <img id="modal-image" class="hidden" alt="">
+      <div id="board" class="hidden"></div>
       <button id="modal-close">Close</button>
     </div>
   </div>
