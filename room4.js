@@ -1,6 +1,6 @@
 //mark js
 //maybe make something in the corner that falls over and gas expands and then you have to be quick to escape
-alert("Welcome to Room 4, use WASD to move, E to interact, you have 2 minutes, vaccinate the guy and take his limb! good luck!");
+//alert("Welcome to Room 4, use WASD to move, E to interact, you have 2 minutes, vaccinate the guy and take his limb! good luck!");
 let hasRun = false;
 let vaccinated = false;
 let dialogueTimer = null;
@@ -28,6 +28,11 @@ rooms.room4 = {
     18: "left_table",
     19: "right_table",
     114: "clipboard"
+  },
+  exits: {
+    49: {page: "room2.html", start: 80},
+    65: {page: "room2.html", start: 80},
+    81: {page: "room2.html", start: 80}
   },
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {

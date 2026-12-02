@@ -13,6 +13,26 @@
       <div id="modal-box">
         <p id="modal-text"></p>
         <img id="modal-image" class="hidden" alt="">
+        <div id="room1-puzzle" class="hidden">
+          <h2>Reconnect the fuse boxes</h2>
+          <p>Clue: Red goes to Box 2. Blue goes to Box 3. Yellow goes to Box 1.</p>
+          <p>Click a wire, then click the box it belongs to.</p>
+          <div class="room1-puzzle-columns">
+            <div>
+              <h3>Wires</h3>
+              <button id="room1-wire-red" class="room1-wire red-wire">Red wire</button>
+              <button id="room1-wire-blue" class="room1-wire blue-wire">Blue wire</button>
+              <button id="room1-wire-yellow" class="room1-wire yellow-wire">Yellow wire</button>
+            </div>
+            <div>
+              <h3>Fuse boxes</h3>
+              <button id="room1-box-1" class="room1-box">Box 1</button>
+              <button id="room1-box-2" class="room1-box">Box 2</button>
+              <button id="room1-box-3" class="room1-box">Box 3</button>
+            </div>
+          </div>
+          <p id="room1-message" aria-live="polite">Choose a wire to start.</p>
+        </div>
         <button id="modal-close">Close</button>
       </div>
     </div>
