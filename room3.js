@@ -9,6 +9,10 @@ const room3Images = {
 };
 
 let room3DeskSolved = sessionStorage.getItem("room3Desk") === "solved";
+let room3ArmPrinted = sessionStorage.getItem("room3Arm") === "printed";
+
+// Where START PRINT is on computer-print.png, as fractions of the picture
+const room3PrintButton = { left: 0.47, right: 0.9, top: 0.66, bottom: 0.78 };
 
 rooms.room3 = {
   playerStart: 80,
@@ -93,12 +97,46 @@ function room3Sleep(ms) {
 }
 
 function room3OpenDesk() {
-  openModal("", room3DeskSolved ? room3Images.compCorrect : room3Images.computer);
-
   if (!room3DeskSolved) {
+    openModal("", room3Images.computer);
     setTimeout(room3CheckPassword, 100);
+  } else if (!room3ArmPrinted) {
+    openModal("", room3Images.compPrint);
+  } else {
+    openModal("The arm has already been printed.", room3Images.compCorrect);
   }
 }
+
+function room3OnPrintButton(event) {
+  const image = event.target;
+
+  if (!image.src.includes(room3Images.compPrint)) {
+    return false;
+  }
+
+  const x = event.offsetX / image.clientWidth;
+  const y = event.offsetY / image.clientHeight;
+
+  return x >= room3PrintButton.left && x <= room3PrintButton.right &&
+    y >= room3PrintButton.top && y <= room3PrintButton.bottom;
+}
+
+function room3PrintArm() {
+  room3ArmPrinted = true;
+  sessionStorage.setItem("room3Arm", "printed");
+  addItem("arm");
+  openModal("You printed the robot arm. It is in your inventory (Tab).", room3Images.compCorrect);
+}
+
+document.getElementById("modal-image").addEventListener("click", function (event) {
+  if (room3OnPrintButton(event)) {
+    room3PrintArm();
+  }
+});
+
+document.getElementById("modal-image").addEventListener("mousemove", function (event) {
+  event.target.style.cursor = room3OnPrintButton(event) ? "pointer" : "default";
+});
 
 async function room3CheckPassword() {
   const password = "opg";

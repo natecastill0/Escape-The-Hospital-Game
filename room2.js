@@ -1,7 +1,8 @@
 const room2MedicalSheet = "tiles/objects/hospital-props.png";
 const room2SurgerySheet = "tiles/objects/surgery-props.png";
 
-const room2PartTiles = { head: 36, leg: 83, arm: 109 };
+// The arm is not lying around: it is 3D printed in room 3
+const room2PartTiles = { head: 36, leg: 83 };
 
 const room2WireTurnedInto = {
   "─": "│",
@@ -46,7 +47,6 @@ rooms.room2 = {
   interactables: {
     36: "head",
     83: "leg",
-    109: "arm",
     72: "table",
     73: "table"
   },
@@ -172,17 +172,21 @@ function room2RemovePart(name) {
   blockedTiles.splice(blockedTiles.indexOf(tile), 1);
 }
 
+function room2PartCount() {
+  return room2Progress.found.length + (hasItem("arm") ? 1 : 0);
+}
+
 function room2PickUpPart(name) {
   room2RemovePart(name);
   room2Progress.found.push(name);
   room2SaveProgress();
   addItem(name);
-  room2ShowMessage("You picked up the " + name + " (" + room2Progress.found.length + "/3).");
+  room2ShowMessage("You picked up the " + name + " (" + room2PartCount() + "/3).");
 }
 
 function room2UseTable() {
-  if (room2Progress.found.length < 3) {
-    room2ShowMessage("Find all 3 robot parts first (" + room2Progress.found.length + "/3).");
+  if (!room2Progress.powered && room2PartCount() < 3) {
+    room2ShowMessage("Find all 3 robot parts first (" + room2PartCount() + "/3).");
   } else if (!room2Progress.powered) {
     room2OpenWirePuzzle();
   } else if (!room2Progress.hasRobot) {
@@ -220,7 +224,7 @@ function room2TurnWire(index) {
     room2Progress.powered = true;
     room2SaveProgress();
     // The parts are now built into the robot
-    Object.keys(room2PartTiles).forEach(removeItem);
+    ["head", "leg", "arm"].forEach(removeItem);
     room2BuildRobotOnBed();
     room2ShowMessage("Power restored! Press E at the table again to take the robot.");
   }
