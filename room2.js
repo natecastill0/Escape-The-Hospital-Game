@@ -1,48 +1,55 @@
-const medicalSheet = "tiles/objects/hospital-props.png";
-const surgerySheet = "tiles/objects/surgery-props.png";
+const room2MedicalSheet = "tiles/objects/hospital-props.png";
+const room2SurgerySheet = "tiles/objects/surgery-props.png";
 
-// Tile for each robot part (their pictures are set in room2.html)
-const parts = { head: 36, body: 83, brain: 109 };
+const room2PartTiles = { head: 36, leg: 83, arm: 109 };
 
-// Furniture: [sheet, x, y, width, height (in tiles), crop from the sheet]
-const props = [
-  [medicalSheet, 7, 4, 2, 1.21, "48 140 355 214"],       // operating bed
-  [medicalSheet, 9.2, 3.05, 0.65, 0.9, "534 105 186 257"], // heart monitor
-  [medicalSheet, 11.1, 2.05, 0.88, 0.95, "891 82 275 297"], // medicine cabinet
-  [medicalSheet, 6.1, 3.05, 0.55, 0.94, "133 484 182 310"], // IV stand
-  [medicalSheet, 5.1, 5.15, 0.95, 0.79, "511 541 232 193"], // instrument cart
-  [medicalSheet, 1.03, 1.03, 0.94, 0.55, "868 526 340 198"], // sink and towel
-  [medicalSheet, 11.1, 1.05, 2, 0.95, "56 967 335 159"],  // medical supplies
-  [medicalSheet, 1.2, 2.1, 0.5, 0.59, "566 963 122 145"],  // waste bin
-  [surgerySheet, 9.2, 5.15, 0.55, 0.64, "178 180 380 440"], // instrument tray
-  [surgerySheet, 6.2, 5.5, 0.5, 0.75, "948 190 278 415"],  // stool
-  [surgerySheet, 10.2, 3.05, 0.4, 0.78, "1652 90 285 555"] // oxygen cylinder
-];
+const room2WireTurnedInto = {
+  "─": "│",
+  "│": "─",
+  "└": "┌",
+  "┌": "┐",
+  "┐": "┘",
+  "┘": "└"
+};
 
-// Wire puzzle: click a tile to turn it until the line matches the solution
-const turn = { "─": "│", "│": "─", "└": "┌", "┌": "┐", "┐": "┘", "┘": "└" };
-const solution = "──┐┌─┘└──";
-const wires = Array.from("││┘┐│└┌││");
+const room2CorrectWires = "──┐┌─┘└──";
+const room2Wires = ["│", "│", "┘", "┐", "│", "└", "┌", "│", "│"];
 
-// Saved so progress is still there when you come back
-const saved = JSON.parse(sessionStorage.getItem("room2")) ||
-  { found: [], powered: false, hasRobot: false };
-
-function save() {
-  sessionStorage.setItem("room2", JSON.stringify(saved));
-}
-
-// Lets the player stand in the bottom door so its exit works
-walkableClasses.push("iron-door-left", "iron-door-middle", "iron-door-right");
+let room2Progress = { found: [], powered: false, hasRobot: false };
 
 rooms.room2 = {
   playerStart: 57,
   doorTiles: {
-    136: "iron-door-left", 137: "iron-door-middle", 138: "iron-door-right",
-    49: "floor", 65: "floor", 81: "floor",  // left doorway
-    64: "floor", 80: "floor", 96: "floor"   // right doorway
+    136: "iron-door-left",
+    137: "iron-door-middle",
+    138: "iron-door-right",
+    49: "floor",
+    65: "floor",
+    81: "floor",
+    64: "floor",
+    80: "floor",
+    96: "floor"
   },
-  // Walk into the doorway, then keep walking outward to leave
+  furniture: [
+    { name: "operating bed", sheet: room2MedicalSheet, x: 7, y: 4, width: 2, height: 1.21, crop: "48 140 355 214" },
+    { name: "heart monitor", sheet: room2MedicalSheet, x: 9.2, y: 3.05, width: 0.65, height: 0.9, crop: "534 105 186 257" },
+    { name: "medicine cabinet", sheet: room2MedicalSheet, x: 11.1, y: 2.05, width: 0.88, height: 0.95, crop: "891 82 275 297" },
+    { name: "IV stand", sheet: room2MedicalSheet, x: 6.1, y: 3.05, width: 0.55, height: 0.94, crop: "133 484 182 310" },
+    { name: "instrument cart", sheet: room2MedicalSheet, x: 5.1, y: 5.15, width: 0.95, height: 0.79, crop: "511 541 232 193" },
+    { name: "sink and towel", sheet: room2MedicalSheet, x: 1.03, y: 1.03, width: 0.94, height: 0.55, crop: "868 526 340 198" },
+    { name: "medical supplies", sheet: room2MedicalSheet, x: 11.1, y: 1.05, width: 2, height: 0.95, crop: "56 967 335 159" },
+    { name: "waste bin", sheet: room2MedicalSheet, x: 1.2, y: 2.1, width: 0.5, height: 0.59, crop: "566 963 122 145" },
+    { name: "instrument tray", sheet: room2SurgerySheet, x: 9.2, y: 5.15, width: 0.55, height: 0.64, crop: "178 180 380 440" },
+    { name: "stool", sheet: room2SurgerySheet, x: 6.2, y: 5.5, width: 0.5, height: 0.75, crop: "948 190 278 415" },
+    { name: "oxygen cylinder", sheet: room2SurgerySheet, x: 10.2, y: 3.05, width: 0.4, height: 0.78, crop: "1652 90 285 555" }
+  ],
+  interactables: {
+    36: "head",
+    83: "leg",
+    109: "arm",
+    72: "table",
+    73: "table"
+  },
   exits: {
     136: { page: "room1.html", start: 24 },
     137: { page: "room1.html", start: 25 },
@@ -54,141 +61,186 @@ rooms.room2 = {
     80: { page: "room4.html", start: 65 },
     96: { page: "room4.html", start: 81 }
   },
-  // 72 and 73 are the operating bed
-  interactables: {
-    72: "table", 73: "table"
-  },
   onInteract: function (name) {
-    if (parts[name]) {
-      pickUpPart(name);
+    if (room2PartTiles[name]) {
+      room2PickUpPart(name);
     } else if (name === "table") {
-      useTable();
+      room2UseTable();
     }
   }
 };
 
-function showMessage(text) {
+room2LoadProgress();
+room2AllowWalkingOnIronDoors();
+
+document.addEventListener("DOMContentLoaded", room2SetUp);
+
+function room2LoadProgress() {
+  const savedProgress = sessionStorage.getItem("room2Progress");
+
+  if (savedProgress) {
+    room2Progress = JSON.parse(savedProgress);
+  }
+}
+
+function room2SaveProgress() {
+  sessionStorage.setItem("room2Progress", JSON.stringify(room2Progress));
+}
+
+function room2AllowWalkingOnIronDoors() {
+  walkableClasses.push("iron-door-left", "iron-door-middle", "iron-door-right");
+}
+
+function room2SetUp() {
+  rooms.room2.furniture.forEach(function (furniture) {
+    room2DrawFurniture(furniture);
+    room2BlockFurnitureTiles(furniture);
+  });
+
+  Object.keys(room2PartTiles).forEach(room2AddPart);
+  room2Progress.found.forEach(room2RemovePart);
+
+  if (room2Progress.hasRobot) {
+    room2AddRobot(player);
+  } else if (room2Progress.powered) {
+    room2BuildRobotOnBed();
+  }
+
+  if (room2Progress.found.length === 0) {
+    room2ShowMessage("Find the head, leg and arm, then bring them to the operating bed. Press E to use things.");
+  }
+}
+
+function room2ShowMessage(text) {
   openModal(text);
   document.getElementById("board").classList.add("hidden");
 }
 
-function addDiv(parent, className) {
+function room2PlaceOnGrid(element, column, row) {
+  element.style.left = (column / columns) * 100 + "%";
+  element.style.top = (row / rows) * 100 + "%";
+}
+
+function room2AddDiv(parent, className) {
   const div = document.createElement("div");
   div.className = className;
   parent.appendChild(div);
   return div;
 }
 
-function addRobot(parent) {
-  const robot = addDiv(parent, "robot");
-  addDiv(robot, "head");
-  addDiv(robot, "body");
-  return robot;
+function room2DrawFurniture(furniture) {
+  const svgNamespace = "http://www.w3.org/2000/svg";
+
+  const picture = document.createElementNS(svgNamespace, "svg");
+  picture.setAttribute("class", "prop");
+  picture.setAttribute("viewBox", furniture.crop);
+  picture.setAttribute("preserveAspectRatio", "none");
+
+  const sheetImage = document.createElementNS(svgNamespace, "image");
+  sheetImage.setAttribute("href", furniture.sheet);
+  picture.appendChild(sheetImage);
+
+  picture.style.width = (furniture.width / columns) * 100 + "%";
+  picture.style.height = (furniture.height / rows) * 100 + "%";
+  room2PlaceOnGrid(picture, furniture.x, furniture.y);
+
+  document.getElementById("room").appendChild(picture);
 }
 
-// Puts something at a grid position, measured in tiles
-function place(element, x, y) {
-  element.style.left = (x / columns) * 100 + "%";
-  element.style.top = (y / rows) * 100 + "%";
+function room2BlockFurnitureTiles(furniture) {
+  const row = Math.floor(furniture.y);
+
+  for (let column = Math.floor(furniture.x); column < furniture.x + furniture.width; column++) {
+    blockedTiles.push(row * columns + column + 1);
+  }
 }
 
-function removePart(name) {
-  const tile = parts[name];
+function room2AddPart(name) {
+  const tile = room2PartTiles[name];
+  const part = room2AddDiv(document.getElementById("room"), "part " + name);
+
+  part.id = "part-" + name;
+  room2PlaceOnGrid(part, (tile - 1) % columns, Math.floor((tile - 1) / columns));
+  blockedTiles.push(tile);
+}
+
+function room2RemovePart(name) {
+  const tile = room2PartTiles[name];
+
   document.getElementById("part-" + name).remove();
   delete rooms.room2.interactables[tile];
   blockedTiles.splice(blockedTiles.indexOf(tile), 1);
 }
 
-function pickUpPart(name) {
-  removePart(name);
-  saved.found.push(name);
-  save();
-  showMessage("You picked up the " + name + " (" + saved.found.length + "/3).");
+function room2PickUpPart(name) {
+  room2RemovePart(name);
+  room2Progress.found.push(name);
+  room2SaveProgress();
+  room2ShowMessage("You picked up the " + name + " (" + room2Progress.found.length + "/3).");
 }
 
-function useTable() {
-  if (saved.found.length < 3) {
-    showMessage("Find all 3 robot parts first (" + saved.found.length + "/3).");
-  } else if (!saved.powered) {
-    openModal("Click the tiles to connect the wire from the left of the top row to the right of the bottom row, using all 9.");
-    document.getElementById("board").classList.remove("hidden");
-    drawBoard();
-  } else if (!saved.hasRobot) {
-    saved.hasRobot = true;
-    save();
-    document.querySelector("#room > .robot").remove();
-    addRobot(player);
-    showMessage("You picked up the robot.");
+function room2UseTable() {
+  if (room2Progress.found.length < 3) {
+    room2ShowMessage("Find all 3 robot parts first (" + room2Progress.found.length + "/3).");
+  } else if (!room2Progress.powered) {
+    room2OpenWirePuzzle();
+  } else if (!room2Progress.hasRobot) {
+    room2PickUpRobot();
   } else {
-    showMessage("The table is empty.");
+    room2ShowMessage("The table is empty.");
   }
 }
 
-function drawBoard() {
+function room2OpenWirePuzzle() {
+  openModal("Click the tiles to connect the wire from the left of the top row to the right of the bottom row, using all 9.");
+  document.getElementById("board").classList.remove("hidden");
+  room2DrawWireBoard();
+}
+
+function room2DrawWireBoard() {
   const board = document.getElementById("board");
   board.innerHTML = "";
 
-  wires.forEach(function (wire, i) {
+  room2Wires.forEach(function (wire, index) {
     const button = document.createElement("button");
     button.textContent = wire;
     button.onclick = function () {
-      wires[i] = turn[wire];
-      drawBoard();
-
-      if (wires.join("") === solution) {
-        saved.powered = true;
-        save();
-        buildRobot();
-        showMessage("Power restored! Press E at the table again to take the robot.");
-      }
+      room2TurnWire(index);
     };
     board.appendChild(button);
   });
 }
 
-// Shows the finished robot on the bed
-function buildRobot() {
-  place(addRobot(document.getElementById("room")), 7, 4);
+function room2TurnWire(index) {
+  room2Wires[index] = room2WireTurnedInto[room2Wires[index]];
+  room2DrawWireBoard();
+
+  if (room2Wires.join("") === room2CorrectWires) {
+    room2Progress.powered = true;
+    room2SaveProgress();
+    room2BuildRobotOnBed();
+    room2ShowMessage("Power restored! Press E at the table again to take the robot.");
+  }
 }
 
-// engine.js builds the tiles first, then this adds the furniture and parts
-document.addEventListener("DOMContentLoaded", function () {
-  const room = document.getElementById("room");
+function room2AddRobot(parent) {
+  const robot = room2AddDiv(parent, "robot");
+  room2AddDiv(robot, "arm");
+  room2AddDiv(robot, "leg");
+  room2AddDiv(robot, "head");
+  return robot;
+}
 
-  props.forEach(function ([sheet, x, y, width, height, crop]) {
-    // The SVG viewBox crops one picture out of the sheet
-    room.insertAdjacentHTML("beforeend",
-      '<svg class="prop" viewBox="' + crop + '" preserveAspectRatio="none">' +
-      '<image href="' + sheet + '"/></svg>');
-    const prop = room.lastElementChild;
-    prop.style.width = (width / columns) * 100 + "%";
-    prop.style.height = (height / rows) * 100 + "%";
-    place(prop, x, y);
+function room2BuildRobotOnBed() {
+  const robot = room2AddRobot(document.getElementById("room"));
+  robot.id = "robot-on-bed";
+  room2PlaceOnGrid(robot, 7, 4);
+}
 
-    // Stop the player walking through furniture
-    for (let c = Math.floor(x); c < x + width; c++) {
-      blockedTiles.push(Math.floor(y) * columns + c + 1);
-    }
-  });
-
-  Object.keys(parts).forEach(function (name) {
-    const tile = parts[name];
-    const part = addDiv(room, "part " + name);
-    part.id = "part-" + name;
-    place(part, (tile - 1) % columns, Math.floor((tile - 1) / columns));
-    rooms.room2.interactables[tile] = name;
-    blockedTiles.push(tile);
-  });
-
-  saved.found.forEach(removePart);
-
-  if (saved.hasRobot) {
-    addRobot(player);
-  } else if (saved.powered) {
-    buildRobot();
-  }
-
-  if (saved.found.length === 0) {
-    showMessage("Find the head, body and brain, then bring them to the operating bed. Press E to use things.");
-  }
-});
+function room2PickUpRobot() {
+  room2Progress.hasRobot = true;
+  room2SaveProgress();
+  document.getElementById("robot-on-bed").remove();
+  room2AddRobot(player);
+  room2ShowMessage("You picked up the robot.");
+}

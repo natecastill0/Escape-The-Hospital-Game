@@ -14,8 +14,6 @@ rooms.room1 = {
   doorTiles: {
     8: "iron-door-left",
     9: "iron-door-right",
-    136: "iron-door-left",
-    137: "iron-door-right",
     50: "wall",
     51: "iron-door-left",
     52: "iron-door-right",
@@ -33,7 +31,10 @@ rooms.room1 = {
     71: "fuse-box",
     18: "fuse-box"
   },
-  objects: {},
+  objects: {
+    136: "tiles/doors/iron_door_left.png",
+    137: "tiles/doors/iron_door_right.png",
+  },
   interactables: {
     18: "fuse-box-1",
     31: "fuse-box-2",
