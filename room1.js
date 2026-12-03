@@ -34,6 +34,8 @@ rooms.room1 = {
   objects: {
     136: "tiles/doors/iron_door_left.png",
     137: "tiles/doors/iron_door_right.png",
+    82: "tiles/objects/body.png",
+    93: "tiles/objects/sus_note..png"
   },
   interactables: {
     18: "fuse-box-1",
@@ -47,7 +49,10 @@ rooms.room1 = {
   onInteract: function (name) {
     if (name.startsWith("fuse-box-")) {
       room1FuseBox(Number(name.replace("fuse-box-", "")));
+    }else if (name = "sus_note..png"){
+      alert ("this is a note");
     }
+
   }
 };
 
