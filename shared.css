@@ -391,23 +391,48 @@ p {
   background: center / contain no-repeat;
 }
 
-/* The head is cut out of the player sprite */
-.icon-head::before,
-.icon-robot::before {
+/* Robot part pictures, used by the inventory, room 2 puzzle and robot */
+.art-head::before,
+.art-body::before,
+.art-arm::before,
+.art-leg::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("sprites/player.png") center / 100% 100%;
+  background: center / contain no-repeat;
+}
+
+/* The head is cut out of the player sprite */
+.art-head::before {
+  background-image: url("sprites/player.png");
   clip-path: inset(25% 37.5% 50% 31.25%);
   transform: translate(8.75%, 35%) scale(2.8);
 }
 
-/* The robot also shows its arm and leg under the head */
-.icon-robot {
-  background: url("tiles/objects/Claw Arm.png") left bottom / 60% no-repeat,
-    url("overlay/legItem.png") right bottom / 55% no-repeat;
+.art-body::before {
+  background-image: url("tiles/objects/body.png");
+  transform: translate(0, -27%) scale(1.45);
 }
 
-.icon-robot::before {
-  transform: translate(8.75%, 13%) scale(2.8);
+.art-arm::before {
+  background-image: url("tiles/objects/Claw Arm.png");
+  transform: scale(1.15);
 }
+
+.art-leg::before {
+  background-image: url("overlay/legItem.png");
+}
+
+/* The finished robot, put together from the six parts */
+.robot-art > span {
+  position: absolute;
+}
+
+.robot-head { left: 31%; top: 0; width: 38%; height: 38%; }
+.robot-body { left: 28%; top: 31%; width: 44%; height: 44%; }
+.robot-arm-left, .robot-arm-right { top: 30%; width: 34%; height: 40%; }
+.robot-arm-left { left: 4%; transform: rotate(25deg); }
+.robot-arm-right { right: 4%; transform: rotate(-25deg); }
+.robot-leg-left, .robot-leg-right { bottom: 0; width: 32%; height: 34%; }
+.robot-leg-left { left: 20%; transform: scaleX(-1); }
+.robot-leg-right { right: 20%; }

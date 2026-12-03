@@ -7,6 +7,10 @@ let dialogueTimer = null;
 let counter = 0;
 const room4Vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
 const room4Supplies = ["scalpel", ...room4Vaccines];
+function room4Done() {
+  return sessionStorage.getItem("room4") === "done";
+}
+
 rooms.room4 = {
   playerStart: 66,
   doorTiles: {
@@ -45,7 +49,7 @@ rooms.room4 = {
       document.getElementById("t27").classList.remove("interactable");
       const equipped = getEquippedItem();
 
-      if (hasItem("patientLeg")) {
+      if (room4Done()) {
         dialogueThing(listOfDialogue[4]);
       } else if (equipped == "scalpel" && vaccinated == false) {
         dialogueThing(listOfDialogue[1]);
@@ -77,7 +81,7 @@ rooms.room4 = {
       }
     }
     else if (name == "left_table" || name == "right_table") {
-      if (hasItem("patientLeg")) {
+      if (room4Done()) {
         return;
       } else {
         document.getElementById("equipSound").currentTime = 0;
@@ -158,7 +162,7 @@ function nextModal() {
 function pickUpVaccine(vaccine) {
   closeModal();
 
-  if (hasItem("patientLeg")) {
+  if (room4Done()) {
     return;
   }
 

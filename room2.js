@@ -1,20 +1,29 @@
 const room2MedicalSheet = "tiles/objects/hospital-props.png";
 const room2SurgerySheet = "tiles/objects/surgery-props.png";
 
-// The arm is not lying around: it is 3D printed in room 3
-const room2PartTiles = { head: 36, leg: 83 };
+const room2PartTiles = { head: 36, leg: 83, arm: 109 };
 
-const room2WireTurnedInto = {
-  "─": "│",
-  "│": "─",
-  "└": "┌",
-  "┌": "┐",
-  "┐": "┘",
-  "┘": "└"
+// Every part the robot needs, and the kind of square it belongs in.
+// "body" comes from room 1 and "patientLeg" from room 4.
+const room2PartKinds = {
+  head: "head",
+  body: "body",
+  arm: "arm",
+  printedArm: "arm",
+  leg: "leg",
+  patientLeg: "leg"
 };
+const room2PartTotal = Object.keys(room2PartKinds).length;
 
-const room2CorrectWires = "──┐┌─┘└──";
-const room2Wires = ["│", "│", "┘", "┐", "│", "└", "┌", "│", "│"];
+// The 3x3 board, read left to right, top to bottom
+const room2Blueprint = [
+  null, "head", null,
+  "arm", "body", "arm",
+  "leg", null, "leg"
+];
+
+// Which part is in each square right now
+let room2Board = Array(9).fill(null);
 
 let room2Progress = { found: [], powered: false, hasRobot: false };
 
@@ -47,6 +56,7 @@ rooms.room2 = {
   interactables: {
     36: "head",
     83: "leg",
+    109: "arm",
     72: "table",
     73: "table"
   },
@@ -107,13 +117,13 @@ function room2SetUp() {
   }
 
   if (room2Progress.found.length === 0) {
-    room2ShowMessage("Find the head, leg and arm, then bring them to the operating bed. Press E to use things.");
+    room2ShowMessage("Find a head, a body, 2 arms and 2 legs, then build the robot at the operating bed. Press E to use things.");
   }
 }
 
 function room2ShowMessage(text) {
   openModal(text);
-  document.getElementById("board").classList.add("hidden");
+  document.getElementById("puzzle").classList.add("hidden");
 }
 
 function room2PlaceOnGrid(element, column, row) {
@@ -157,7 +167,7 @@ function room2BlockFurnitureTiles(furniture) {
 
 function room2AddPart(name) {
   const tile = room2PartTiles[name];
-  const part = room2AddDiv(document.getElementById("room"), "part " + name);
+  const part = room2AddDiv(document.getElementById("room"), "part art-" + name);
 
   part.id = "part-" + name;
   room2PlaceOnGrid(part, (tile - 1) % columns, Math.floor((tile - 1) / columns));
@@ -173,7 +183,7 @@ function room2RemovePart(name) {
 }
 
 function room2PartCount() {
-  return room2Progress.found.length + (hasItem("arm") ? 1 : 0);
+  return Object.keys(room2PartKinds).filter(hasItem).length;
 }
 
 function room2PickUpPart(name) {
@@ -181,67 +191,126 @@ function room2PickUpPart(name) {
   room2Progress.found.push(name);
   room2SaveProgress();
   addItem(name);
-  room2ShowMessage("You picked up the " + name + " (" + room2PartCount() + "/3).");
+  room2ShowMessage("You picked up the " + name + " (" + room2PartCount() + "/" + room2PartTotal + ").");
 }
 
 function room2UseTable() {
-  if (!room2Progress.powered && room2PartCount() < 3) {
-    room2ShowMessage("Find all 3 robot parts first (" + room2PartCount() + "/3).");
-  } else if (!room2Progress.powered) {
-    room2OpenWirePuzzle();
-  } else if (!room2Progress.hasRobot) {
-    room2PickUpRobot();
-  } else {
+  if (room2Progress.hasRobot) {
     room2ShowMessage("The table is empty.");
+  } else if (room2Progress.powered) {
+    room2PickUpRobot();
+  } else if (room2PartCount() === 0) {
+    room2ShowMessage("You need robot parts first (0/" + room2PartTotal + ").");
+  } else {
+    room2OpenBuildPuzzle();
   }
 }
 
-function room2OpenWirePuzzle() {
-  openModal("Click the tiles to connect the wire from the left of the top row to the right of the bottom row, using all 9.");
-  document.getElementById("board").classList.remove("hidden");
-  room2DrawWireBoard();
+function room2OpenBuildPuzzle() {
+  room2Board = Array(9).fill(null);
+  openModal("Drag your parts into the squares to build the robot. You have " + room2PartCount() + " of " + room2PartTotal + ".");
+  document.getElementById("puzzle").classList.remove("hidden");
+  room2DrawPuzzle();
 }
 
-function room2DrawWireBoard() {
-  const board = document.getElementById("board");
-  board.innerHTML = "";
+function room2MakePiece(id) {
+  const piece = document.createElement("div");
+  piece.className = "piece " + items[id].icon;
+  piece.title = items[id].name;
+  piece.dataset.item = id;
+  piece.draggable = true;
+  piece.addEventListener("dragstart", function (event) {
+    event.dataTransfer.setData("text/plain", id);
+  });
+  return piece;
+}
 
-  room2Wires.forEach(function (wire, index) {
-    const button = document.createElement("button");
-    button.textContent = wire;
-    button.onclick = function () {
-      room2TurnWire(index);
-    };
-    board.appendChild(button);
+// Lets a square (or the tray, when index is null) receive a dragged part
+function room2AllowDrop(element, index) {
+  element.ondragover = function (event) {
+    event.preventDefault();
+  };
+  element.ondrop = function (event) {
+    event.preventDefault();
+    room2MovePart(event.dataTransfer.getData("text/plain"), index);
+  };
+}
+
+function room2DrawPuzzle() {
+  const board = document.getElementById("board");
+  const tray = document.getElementById("tray");
+  board.innerHTML = "";
+  tray.innerHTML = "";
+
+  room2Board.forEach(function (id, index) {
+    const square = room2AddDiv(board, "square");
+    room2AllowDrop(square, index);
+
+    if (id) {
+      square.appendChild(room2MakePiece(id));
+    }
+  });
+
+  // Parts you are carrying that are not on the board yet
+  Object.keys(room2PartKinds).forEach(function (id) {
+    if (hasItem(id) && !room2Board.includes(id)) {
+      tray.appendChild(room2MakePiece(id));
+    }
+  });
+
+  room2AllowDrop(tray, null);
+}
+
+function room2MovePart(id, index) {
+  if (!room2PartKinds[id] || !hasItem(id)) {
+    return;
+  }
+
+  const from = room2Board.indexOf(id);
+
+  // Dropping onto a filled square swaps the two parts
+  if (from !== -1) {
+    room2Board[from] = index === null ? null : room2Board[index];
+  }
+
+  if (index !== null) {
+    room2Board[index] = id;
+  }
+
+  room2DrawPuzzle();
+
+  if (room2IsBuilt()) {
+    room2FinishRobot();
+  }
+}
+
+function room2IsBuilt() {
+  const placed = room2Board.filter(Boolean).length;
+
+  return placed === room2PartTotal && room2Blueprint.every(function (kind, index) {
+    return kind === null || room2PartKinds[room2Board[index]] === kind;
   });
 }
 
-function room2TurnWire(index) {
-  room2Wires[index] = room2WireTurnedInto[room2Wires[index]];
-  room2DrawWireBoard();
-
-  if (room2Wires.join("") === room2CorrectWires) {
-    room2Progress.powered = true;
-    room2SaveProgress();
-    // The parts are now built into the robot
-    ["head", "leg", "arm"].forEach(removeItem);
-    room2BuildRobotOnBed();
-    room2ShowMessage("Power restored! Press E at the table again to take the robot.");
-  }
+function room2FinishRobot() {
+  room2Progress.powered = true;
+  room2SaveProgress();
+  // The parts are now built into the robot
+  Object.keys(room2PartKinds).forEach(removeItem);
+  room2BuildRobotOnBed();
+  room2ShowMessage("The robot is finished! Press E at the table again to take it.");
 }
 
 function room2AddRobot(parent) {
-  const robot = room2AddDiv(parent, "robot");
-  room2AddDiv(robot, "arm");
-  room2AddDiv(robot, "leg");
-  room2AddDiv(robot, "head");
+  const robot = room2AddDiv(parent, "robot robot-art");
+  addRobotPieces(robot);
   return robot;
 }
 
 function room2BuildRobotOnBed() {
   const robot = room2AddRobot(document.getElementById("room"));
   robot.id = "robot-on-bed";
-  room2PlaceOnGrid(robot, 7, 4);
+  room2PlaceOnGrid(robot, 7.2, 3.4);
 }
 
 function room2PickUpRobot() {

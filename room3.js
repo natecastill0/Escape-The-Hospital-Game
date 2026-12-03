@@ -124,7 +124,7 @@ function room3OnPrintButton(event) {
 function room3PrintArm() {
   room3ArmPrinted = true;
   sessionStorage.setItem("room3Arm", "printed");
-  addItem("arm");
+  addItem("printedArm");
   openModal("You printed the robot arm. It is in your inventory (Tab).", room3Images.compCorrect);
 }
 

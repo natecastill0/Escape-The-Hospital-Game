@@ -10,22 +10,22 @@
     #player { position: relative; z-index: 2; }
     .prop { position: absolute; }
 
-    /* Robot parts */
+    /* Parts lying around the room */
     .part { position: absolute; width: 6.25%; height: 11.11%; }
-    .head { background: url("sprites/player.png") center / 100% 100%; clip-path: inset(25% 37.5% 50% 31.25%); }
-    .leg { background: url("overlay/legItem.png") center / 85% 85% no-repeat; }
-    .arm { background: url("tiles/objects/Claw Arm.png") center / 100% 100% no-repeat; }
 
-    /* Finished robot: head on top of the arm and leg */
-    .robot { position: absolute; width: 6.25%; height: 11.11%; z-index: 1; }
-    .robot div { position: absolute; inset: 0; }
-    .robot .head { transform: translateY(-10%); z-index: 1; }
-    .robot .arm { transform: translate(-22%, -2%); }
-    .robot .leg { background-size: 70% 70%; transform: translate(15%, 12%); }
-    #player .robot { right: 0; bottom: 0; width: 70%; height: 70%; }
+    /* The head and leg on the floor stay small, like before */
+    .part.art-head::before { transform: none; }
+    .part.art-leg::before { transform: scale(0.85); }
 
-    #board { display: grid; grid-template-columns: repeat(3, 80px); gap: 4px; margin-top: 10px; }
-    #board button { height: 80px; font: 60px monospace; cursor: pointer; }
+    /* Finished robot */
+    .robot { position: absolute; width: 10%; height: 17.78%; z-index: 1; }
+    #player .robot { right: -10%; bottom: 0; width: 75%; height: 75%; }
+
+    /* Building puzzle */
+    #board { display: grid; grid-template-columns: repeat(3, 80px); gap: 4px; }
+    .square { width: 80px; height: 80px; background: #333; border: 2px dashed #888; }
+    #tray { display: flex; justify-content: center; gap: 4px; min-width: 500px; min-height: 92px; margin-top: 12px; padding: 4px; border: 2px solid #888; }
+    .piece { position: relative; width: 76px; height: 76px; overflow: hidden; cursor: grab; }
   </style>
 </head>
 <body>
@@ -35,7 +35,10 @@
     <div id="modal-box">
       <p id="modal-text"></p>
       <img id="modal-image" class="hidden" alt="">
-      <div id="board" class="hidden"></div>
+      <div id="puzzle" class="hidden">
+        <div id="board"></div>
+        <div id="tray"></div>
+      </div>
       <button id="modal-close">Close</button>
     </div>
   </div>

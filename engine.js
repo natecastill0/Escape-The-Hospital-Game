@@ -38,16 +38,18 @@ let playerTile = 0;
 // Saved in sessionStorage, so it follows the player from room to room.
 // To add a new item, give it a line here and call addItem("itsId").
 const items = {
-  head: { name: "Robot head", icon: "icon-head" },
-  leg: { name: "Robot leg", image: "overlay/legItem.png" },
-  arm: { name: "Robot arm", image: "tiles/objects/Claw Arm.png" },
-  robot: { name: "Robot", icon: "icon-robot" },
+  head: { name: "Robot head", icon: "art-head" },
+  body: { name: "Robot body", icon: "art-body" },
+  arm: { name: "Claw arm", icon: "art-arm" },
+  printedArm: { name: "Printed arm", icon: "art-arm" },
+  leg: { name: "Robot leg", icon: "art-leg" },
+  robot: { name: "Robot", icon: "robot-art" },
   scalpel: { name: "Scalpel", image: "overlay/knife.png" },
   redVaccine: { name: "Red vaccine", image: "overlay/redVaccine.png" },
   greenVaccine: { name: "Green vaccine", image: "overlay/greenVaccine.png" },
   blueVaccine: { name: "Blue vaccine", image: "overlay/blueVaccine.png" },
   orangeVaccine: { name: "Orange vaccine", image: "overlay/orangeVaccine.png" },
-  patientLeg: { name: "Patient's leg", image: "overlay/legItem.png" }
+  patientLeg: { name: "Patient's leg", icon: "art-leg" }
 };
 
 let inventory = JSON.parse(sessionStorage.getItem("inventory")) || { items: [], equipped: null };
@@ -104,6 +106,19 @@ inventoryScreen.innerHTML =
   "</div>";
 document.body.appendChild(inventoryScreen);
 
+// Draws the finished robot inside an element with the class "robot-art"
+function addRobotPieces(parent) {
+  [
+    "art-leg robot-leg-left", "art-leg robot-leg-right",
+    "art-arm robot-arm-left", "art-arm robot-arm-right",
+    "art-body robot-body", "art-head robot-head"
+  ].forEach(function (classes) {
+    const piece = document.createElement("span");
+    piece.className = classes;
+    parent.appendChild(piece);
+  });
+}
+
 function drawInventory() {
   const slots = document.getElementById("inventory-slots");
   slots.innerHTML = "";
@@ -123,6 +138,10 @@ function drawInventory() {
 
     const icon = document.createElement("span");
     icon.className = "item-icon " + (item.icon || "");
+
+    if (id === "robot") {
+      addRobotPieces(icon);
+    }
 
     if (item.image) {
       icon.style.backgroundImage = 'url("' + item.image + '")';
