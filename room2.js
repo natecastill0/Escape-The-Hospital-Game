@@ -115,10 +115,6 @@ function room2SetUp() {
   } else if (room2Progress.powered) {
     room2BuildRobotOnBed();
   }
-
-  if (room2Progress.found.length === 0) {
-    room2ShowMessage("Find a head, a body, 2 arms and 2 legs, then build the robot at the operating bed. Press E to use things.");
-  }
 }
 
 function room2ShowMessage(text) {
@@ -310,7 +306,7 @@ function room2AddRobot(parent) {
 function room2BuildRobotOnBed() {
   const robot = room2AddRobot(document.getElementById("room"));
   robot.id = "robot-on-bed";
-  room2PlaceOnGrid(robot, 7.2, 3.4);
+  room2PlaceOnGrid(robot, 7.5, 3.7);
 }
 
 function room2PickUpRobot() {

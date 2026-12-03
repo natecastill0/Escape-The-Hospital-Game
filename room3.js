@@ -86,12 +86,6 @@ rooms.room3 = {
 // Put back the floor the way you left it (mopped or not)
 Object.assign(rooms.room3.doorTiles, JSON.parse(sessionStorage.getItem("room3Floor")));
 
-window.addEventListener("load", function () {
-  setTimeout(function () {
-    alert("Welcome to room 3, important things to know: \n You need to unlock the computer to print out the missing part. \n pressing e or space might do something. \n W A S D to move \n check the fridge for a hint");
-  }, 100);
-});
-
 function room3Sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -158,10 +152,8 @@ async function room3CheckPassword() {
 
 function room3ToggleMop() {
   if (heldItem !== "mop") {
-    alert("You are holding a mop now \n press SPACE to use");
     setHeldItem("mop");
   } else {
-    alert("You put the mop back");
     setHeldItem(null);
   }
 }

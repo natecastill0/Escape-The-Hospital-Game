@@ -166,6 +166,104 @@ function toggleInventory() {
 
 drawInventory();
 
+// ---------- Story and how-to-play dialogs ----------
+// Shown the first time you enter a room. Each entry in a list is one screen.
+const roomDialogs = {
+  room1: [
+    {
+      title: "St. Eric Hospital",
+      lines: [
+        "You are a nurse who worked at this hospital. One day you heard weird noises coming from the basement stairs.",
+        "You went down to investigate and found doctors doing crazy research on patients. When they saw you, they knocked you out and left you down here.",
+        "The only way to break the door and get out is to assemble the robot they were working on."
+      ]
+    },
+    {
+      title: "How to play",
+      lines: [
+        "Move: W A S D or the arrow keys.",
+        "Interact: stand next to something and press E. Press E or Esc to close a window.",
+        "Inventory: press Tab. Click an item to equip it or put it away.",
+        "Goal: find the robot's parts (a head, a body, 2 arms and 2 legs) and put the robot together."
+      ]
+    }
+  ],
+  room2: [
+    {
+      title: "The operating room",
+      lines: [
+        "The robot is built on the operating bed. Press E next to the bed to start.",
+        "Drag your parts into the squares and arrange them in the shape of the robot. Drag between squares to move a part.",
+        "The robot needs all 6 parts: a head, a body, 2 arms and 2 legs.",
+        "Once it is built, press E at the bed again to pick it up."
+      ]
+    }
+  ],
+  room3: [
+    {
+      title: "The computer room",
+      lines: [
+        "The computer here can print a part for the robot, but it is locked with a password.",
+        "Press E to use things, including picking up or putting back a tool.",
+        "Press Space to use the tool you are holding.",
+        "Use your mouse to click buttons on screens."
+      ]
+    }
+  ]
+};
+
+let storyOpen = false;
+let storyScreens = [];
+
+const storyScreen = document.createElement("div");
+storyScreen.id = "story";
+storyScreen.className = "hidden";
+storyScreen.innerHTML =
+  '<div id="story-box">' +
+  '<h2 id="story-title"></h2>' +
+  '<div id="story-text"></div>' +
+  '<button id="story-next"></button>' +
+  "</div>";
+document.body.appendChild(storyScreen);
+
+function showNextStoryScreen() {
+  const screen = storyScreens.shift();
+
+  if (!screen) {
+    storyScreen.classList.add("hidden");
+    storyOpen = false;
+    // Remembered until a new game is started
+    sessionStorage.setItem("seen-" + document.getElementById("room").dataset.room, "yes");
+    return;
+  }
+
+  document.getElementById("story-title").textContent = screen.title;
+  const text = document.getElementById("story-text");
+  text.innerHTML = "";
+
+  screen.lines.forEach(function (line) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = line;
+    text.appendChild(paragraph);
+  });
+
+  document.getElementById("story-next").textContent =
+    storyScreens.length > 0 ? "Next (E)" : "Start (E)";
+  storyScreen.classList.remove("hidden");
+  storyOpen = true;
+}
+
+function showRoomDialog() {
+  const room = document.getElementById("room").dataset.room;
+
+  if (roomDialogs[room] && !sessionStorage.getItem("seen-" + room)) {
+    storyScreens = roomDialogs[room].slice();
+    showNextStoryScreen();
+  }
+}
+
+document.getElementById("story-next").addEventListener("click", showNextStoryScreen);
+
 // ---------- Room setup ----------
 function createTiles() {
   const room = document.getElementById("room");
@@ -368,6 +466,17 @@ document.addEventListener("keydown", function (event) {
 
   const key = event.key.toLowerCase();
 
+  // A story dialog blocks everything until it is read
+  if (storyOpen) {
+    event.preventDefault();
+
+    if (!event.repeat && (key === "e" || key === "enter" || key === "escape")) {
+      showNextStoryScreen();
+    }
+
+    return;
+  }
+
   if (key === "tab") {
     event.preventDefault();
 
@@ -430,3 +539,4 @@ if (modalClose) {
 }
 
 document.addEventListener("DOMContentLoaded", createTiles);
+document.addEventListener("DOMContentLoaded", showRoomDialog);

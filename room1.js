@@ -40,7 +40,9 @@ rooms.room1 = {
   interactables: {
     18: "fuse-box-1",
     31: "fuse-box-2",
-    71: "fuse-box-3"
+    71: "fuse-box-3",
+    82: "body",
+    93: "sus_note..png"
   },
   exits: {
     8: {page: "room2.html", start: 120},
@@ -49,7 +51,9 @@ rooms.room1 = {
   onInteract: function (name) {
     if (name.startsWith("fuse-box-")) {
       room1FuseBox(Number(name.replace("fuse-box-", "")));
-    }else if (name = "sus_note..png"){
+    } else if (name === "body") {
+      room1PickUpBody();
+    } else if (name === "sus_note..png") {
       alert ("this is a note");
     }
 
@@ -173,4 +177,26 @@ function room1OpenDoors() {
   document.getElementById("room1-box-" + boxNumber).addEventListener("click", function () {
     room1ConnectWire(boxNumber);
   });
+});
+
+// The robot body, used at the operating bed in room 2
+function room1RemoveBody() {
+  document.getElementById("t82").classList.remove("object");
+  blockedTiles.splice(blockedTiles.indexOf(82), 1);
+  delete rooms.room1.interactables[82];
+}
+
+function room1PickUpBody() {
+  addItem("body");
+  sessionStorage.setItem("room1Body", "taken");
+  room1RemoveBody();
+  openModal("You picked up the robot body. It is in your inventory (Tab).");
+  document.getElementById("room1-puzzle").classList.add("hidden");
+}
+
+// Keep the body gone when you come back
+document.addEventListener("DOMContentLoaded", function () {
+  if (sessionStorage.getItem("room1Body") === "taken") {
+    room1RemoveBody();
+  }
 });
