@@ -34,6 +34,120 @@ let heldItem = null;
 let facing = null;
 let playerTile = 0;
 
+// ---------- Inventory ----------
+// Saved in sessionStorage, so it follows the player from room to room.
+// To add a new item, give it a line here and call addItem("itsId").
+const items = {
+  head: { name: "Robot head", icon: "icon-head" },
+  leg: { name: "Robot leg", image: "overlay/legItem.png" },
+  arm: { name: "Robot arm", image: "tiles/objects/Claw Arm.png" },
+  robot: { name: "Robot", icon: "icon-robot" },
+  scalpel: { name: "Scalpel", image: "overlay/knife.png" },
+  redVaccine: { name: "Red vaccine", image: "overlay/redVaccine.png" },
+  greenVaccine: { name: "Green vaccine", image: "overlay/greenVaccine.png" },
+  blueVaccine: { name: "Blue vaccine", image: "overlay/blueVaccine.png" },
+  orangeVaccine: { name: "Orange vaccine", image: "overlay/orangeVaccine.png" },
+  patientLeg: { name: "Patient's leg", image: "overlay/legItem.png" }
+};
+
+let inventory = JSON.parse(sessionStorage.getItem("inventory")) || { items: [], equipped: null };
+let inventoryOpen = false;
+
+function saveInventory() {
+  sessionStorage.setItem("inventory", JSON.stringify(inventory));
+  drawInventory();
+}
+
+function hasItem(id) {
+  return inventory.items.includes(id);
+}
+
+function addItem(id) {
+  if (!hasItem(id)) {
+    inventory.items.push(id);
+    saveInventory();
+  }
+}
+
+function removeItem(id) {
+  inventory.items = inventory.items.filter(function (item) {
+    return item !== id;
+  });
+
+  if (inventory.equipped === id) {
+    inventory.equipped = null;
+  }
+
+  saveInventory();
+}
+
+// The equipped item is the one the player is using right now
+function equipItem(id) {
+  if (id === null || hasItem(id)) {
+    inventory.equipped = id;
+    saveInventory();
+  }
+}
+
+function getEquippedItem() {
+  return inventory.equipped;
+}
+
+const inventoryScreen = document.createElement("div");
+inventoryScreen.id = "inventory";
+inventoryScreen.className = "hidden";
+inventoryScreen.innerHTML =
+  '<div id="inventory-box">' +
+  "<h2>Inventory</h2>" +
+  '<div id="inventory-slots"></div>' +
+  "<p>Click an item to equip or unequip it. Press Tab to close.</p>" +
+  "</div>";
+document.body.appendChild(inventoryScreen);
+
+function drawInventory() {
+  const slots = document.getElementById("inventory-slots");
+  slots.innerHTML = "";
+
+  if (inventory.items.length === 0) {
+    slots.textContent = "You are not carrying anything.";
+    return;
+  }
+
+  inventory.items.forEach(function (id) {
+    const item = items[id];
+    const equipped = inventory.equipped === id;
+
+    const slot = document.createElement("button");
+    slot.className = "inventory-slot" + (equipped ? " equipped" : "");
+    slot.dataset.item = id;
+
+    const icon = document.createElement("span");
+    icon.className = "item-icon " + (item.icon || "");
+
+    if (item.image) {
+      icon.style.backgroundImage = 'url("' + item.image + '")';
+    }
+
+    const label = document.createElement("span");
+    label.textContent = item.name + (equipped ? " (equipped)" : "");
+
+    slot.append(icon, label);
+    slot.addEventListener("click", function () {
+      equipItem(equipped ? null : id);
+    });
+    slots.appendChild(slot);
+  });
+}
+
+function toggleInventory() {
+  inventoryOpen = !inventoryOpen;
+  inventoryScreen.classList.toggle("hidden", !inventoryOpen);
+  drawInventory();
+}
+
+drawInventory();
+
+// ---------- Room setup ----------
 function createTiles() {
   const room = document.getElementById("room");
   const roomLayout = rooms[room.dataset.room];
@@ -234,6 +348,25 @@ document.addEventListener("keydown", function (event) {
   }
 
   const key = event.key.toLowerCase();
+
+  if (key === "tab") {
+    event.preventDefault();
+
+    if (!event.repeat && (inventoryOpen || !modalOpen)) {
+      toggleInventory();
+    }
+
+    return;
+  }
+
+  // Nothing else works while the inventory is open
+  if (inventoryOpen) {
+    if (key === "escape") {
+      toggleInventory();
+    }
+
+    return;
+  }
 
   if (modalOpen) {
     if (key === "e" || key === "escape") {

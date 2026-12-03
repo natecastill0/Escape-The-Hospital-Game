@@ -176,6 +176,7 @@ function room2PickUpPart(name) {
   room2RemovePart(name);
   room2Progress.found.push(name);
   room2SaveProgress();
+  addItem(name);
   room2ShowMessage("You picked up the " + name + " (" + room2Progress.found.length + "/3).");
 }
 
@@ -218,6 +219,8 @@ function room2TurnWire(index) {
   if (room2Wires.join("") === room2CorrectWires) {
     room2Progress.powered = true;
     room2SaveProgress();
+    // The parts are now built into the robot
+    Object.keys(room2PartTiles).forEach(removeItem);
     room2BuildRobotOnBed();
     room2ShowMessage("Power restored! Press E at the table again to take the robot.");
   }
@@ -240,6 +243,7 @@ function room2BuildRobotOnBed() {
 function room2PickUpRobot() {
   room2Progress.hasRobot = true;
   room2SaveProgress();
+  addItem("robot");
   document.getElementById("robot-on-bed").remove();
   room2AddRobot(player);
   room2ShowMessage("You picked up the robot.");

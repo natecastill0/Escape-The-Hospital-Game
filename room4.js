@@ -5,6 +5,8 @@ let hasRun = false;
 let vaccinated = false;
 let dialogueTimer = null;
 let counter = 0;
+const room4Vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
+const room4Supplies = ["scalpel", ...room4Vaccines];
 rooms.room4 = {
   playerStart: 66,
   doorTiles: {
@@ -38,30 +40,29 @@ rooms.room4 = {
     if (name === "vaccine_cabinet") {
       document.getElementById("t21").classList.remove("interactable");
       document.getElementById("vaccineModal").classList.remove("hidden");
-      document.getElementById("itemDiv").classList.add("hidden");
     }
     else if (name == "Guy_With_Leg") {
       document.getElementById("t27").classList.remove("interactable");
-      if (document.getElementById("itemSlot").getAttribute("src") == "") {
-        dialogueThing(listOfDialogue[0]);
-      }else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/knife.png" && vaccinated == false) {
+      const equipped = getEquippedItem();
+
+      if (hasItem("patientLeg")) {
+        dialogueThing(listOfDialogue[4]);
+      } else if (equipped == "scalpel" && vaccinated == false) {
         dialogueThing(listOfDialogue[1]);
-      } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/knife.png" && vaccinated == true) {
+      } else if (equipped == "scalpel") {
         document.getElementById("blackScreenCover").classList.remove("hidden");
         document.getElementById("SPLAT").play();
         setTimeout(() => {
           document.getElementById("blackScreenCover").classList.add("hidden");
-          document.getElementById("itemDiv").classList.remove("hidden");
-          document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
+          room4Supplies.forEach(removeItem);
+          addItem("patientLeg");
           finishRoom4();
           sessionStorage.setItem("room4", "done");
         }, 1250);
-      } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/blueVaccine.png") {
+      } else if (equipped == "blueVaccine") {
         dialogueThing(listOfDialogue[2]);
         vaccinated = true;
-      } else if (document.getElementById("itemSlot").getAttribute("src") == "overlay/legItem.png") {
-        dialogueThing(listOfDialogue[4]);
-      } else if (document.getElementById("itemSlot").getAttribute("src") != "overlay/blueVaccine.png") {
+      } else if (room4Vaccines.includes(equipped)) {
         if (counter == 0) {
           timeLeft = timeLeft / 2;
           counter ++;
@@ -70,17 +71,20 @@ rooms.room4 = {
         }
         dialogueThing(listOfDialogue[3]);
         Math.floor(timeLeft);
-      } 
+      } else {
+        // Nothing equipped, or an item that does nothing here
+        dialogueThing(listOfDialogue[0]);
+      }
     }
     else if (name == "left_table" || name == "right_table") {
-      if (document.getElementById("itemSlot").getAttribute("src") == "overlay/legItem.png") {
+      if (hasItem("patientLeg")) {
         return;
       } else {
         document.getElementById("equipSound").currentTime = 0;
         document.getElementById("equipSound").play();
+        addItem("scalpel");
+        equipItem("scalpel");
         alert("Scalpel has been Equipped");
-        document.getElementById("itemDiv").classList.remove("hidden");
-        document.getElementById("itemSlot").setAttribute("src", "overlay/knife.png");
       }
     }
    else if (name == "clipboard") {
@@ -132,7 +136,6 @@ function openClipBoard() {
 let vaccineModal = true;
 
 function closeModal() {
-  document.getElementById("itemDiv").classList.remove("hidden");
   if (vaccineModal == true) {
     document.getElementById("vaccineModal").classList.add("hidden");
   } else {
@@ -153,17 +156,21 @@ function nextModal() {
 }
 
 function pickUpVaccine(vaccine) {
-  if (document.getElementById("itemSlot").getAttribute("src") == "overlay/legItem.png") {
-    closeModal();
+  closeModal();
+
+  if (hasItem("patientLeg")) {
     return;
-  } else {
-    closeModal();
-    document.getElementById("equipSound").currentTime = 0;
-    document.getElementById("equipSound").play();
-    document.getElementById("itemDiv").classList.remove("hidden");
-    let temp = vaccine.getAttribute("src");
-    document.getElementById("itemSlot").setAttribute("src", temp);
   }
+
+  const image = vaccine.getAttribute("src");
+  const id = room4Vaccines.find(function (name) {
+    return items[name].image === image;
+  });
+
+  document.getElementById("equipSound").currentTime = 0;
+  document.getElementById("equipSound").play();
+  addItem(id);
+  equipItem(id);
 }
 
 let timeLeft = 120;
@@ -208,9 +215,9 @@ function resetRoom() {
   // 2. Guy gets his leg back
   document.getElementById("t27").style.setProperty("--object-image", 'url("overlay/Guy_With_Leg.png")');
 
-  // 3. Empty the item slot and hide it
-  document.getElementById("itemSlot").setAttribute("src", "");
-  document.getElementById("itemDiv").classList.add("hidden");
+  // 3. Take away this room's items (parts from other rooms are kept)
+  room4Supplies.forEach(removeItem);
+  removeItem("patientLeg");
 
   // 4. Reset puzzle state
   vaccinated = false;
@@ -261,9 +268,10 @@ function finishRoom4() {
 document.addEventListener("DOMContentLoaded", function () {
   if (sessionStorage.getItem("room4") === "done") {
     vaccinated = true;
-    document.getElementById("itemDiv").classList.remove("hidden");
-    document.getElementById("itemSlot").setAttribute("src", "overlay/legItem.png");
     finishRoom4();
+  } else {
+    // A reload restarts the room, so its items go back too
+    room4Supplies.forEach(removeItem);
   }
 });
 
