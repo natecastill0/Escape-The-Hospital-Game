@@ -10,13 +10,11 @@
 <body>
   <div id="room" data-room="room1"></div>
     <div id="modal" class="hidden">
-      <div id="modal-box">
+      <div id="modal-box" class="panel">
         <p id="modal-text"></p>
         <img id="modal-image" class="hidden" alt="">
-        <div id="room1-puzzle" class="hidden">
-          <h2>Reconnect the fuse boxes</h2>
-          <p>Clue: Red goes to Box 2. Blue goes to Box 3. Yellow goes to Box 1.</p>
-          <p>Click a wire, then click the box it belongs to.</p>
+        <div id="room1-puzzle" class="modal-section hidden">
+          <h2>Fuse box</h2>
           <div class="room1-puzzle-columns">
             <div>
               <h3>Wires</h3>
@@ -33,7 +31,12 @@
           </div>
           <p id="room1-message" aria-live="polite">Choose a wire to start.</p>
         </div>
-        <button id="modal-close">Close</button>
+        <div id="room1-note" class="modal-section paper hidden">
+          <h2>Maintenance note</h2>
+          <p>"Wired it wrong again. Remember:</p>
+          <p>Blood never takes an odd number.<br>The sun rises before the sky."</p>
+        </div>
+        <button id="modal-close" class="button">Close</button>
       </div>
     </div>
   <script src="engine.js"></script>

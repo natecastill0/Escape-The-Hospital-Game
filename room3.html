@@ -9,11 +9,15 @@
 <body>
   <div id="room" data-room="room3"></div>
 
-  <div id="modal" class="hidden" onclick="room3ModalChange()">
-    <div id="modal-box">
+  <div id="modal" class="hidden" onclick="room3ModalChange(event)">
+    <div id="modal-box" class="panel">
       <p id="modal-text"></p>
       <img id="modal-image" class="hidden" alt="">
-      <button id="modal-close">Close</button>
+      <form id="room3-login" class="modal-section hidden">
+        <input id="room3-password" type="password" placeholder="Password" autocomplete="off" aria-label="Password">
+        <button class="button" type="submit">Enter</button>
+      </form>
+      <button id="modal-close" class="button">Close</button>
     </div>
   </div>
 

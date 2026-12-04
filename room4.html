@@ -5,67 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Room 4 - St. Eric Hospital</title>
   <link rel="stylesheet" href="shared.css">
-  <link rel="stylesheet" href="room4.css">
+  <style>
+    .vaccines { display: flex; justify-content: center; gap: 16px; margin: 14px 0; }
+    .vaccines figure { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 150px; }
+    .vaccines .clicky { height: min(30vh, 220px); }
+    .vaccines .paper { width: 100%; padding: 8px; }
+    #room4-cabinet, #room4-key { text-align: center; }
+    #room4-key img { display: block; max-width: 100%; margin: 0 auto 14px; }
+  </style>
 </head>
 <body>
   <div id="room" data-room="room4"></div>
 
   <div id="blackScreenCover" class="hidden" style = "position: absolute; background-color: black; width: 100vw; height: 100vh; z-index: 99; align-self: center"></div>
 
-  <p style="position: absolute; top: 5%; right: 7%; font-size: xx-large; color: white; z-index: 10;">Time Remaining:</p>
-  <p id="timer" class="timer">120</p>
-  
-  <div id="clipboardModal" class="modal center-content hidden" style="background-color: #D6C047;">
-    <span class="close" onclick="closeClipBoard()">&times;</span>
-    <p style="font-size: xx-large; color: black;">
-      Journal: <br>
-      -Test the different vaccines on patient 67. <br>
-      -Find a way to safely remove his leg for further testing on more competent patients. <br>
-      -Might just have to cleave the leg off, it isn't responding to commands... <br>
-      -Trial 5 ended in catastrophic failure. Oh well...
-    </p>
+  <p class="panel timer">Time: <span id="timer">120</span></p>
+
+  <div id="dialogueBox" class="panel dialogueStyle hidden">
+    <p id="dialogueText"></p>
+    <button class="button" onclick="skipDialogue()">Close</button>
   </div>
 
-  <div id="dialogueBox" class="dialogueStyle center-content hidden">
-    <p id ="dialogueText"></p>
-    <button onclick="skipDialogue()">Close Dialogue</button>
+  <div id="modal" class="hidden">
+    <div id="modal-box" class="panel">
+      <p id="modal-text"></p>
+      <img id="modal-image" class="hidden" alt="">
+
+      <div id="room4-cabinet" class="modal-section hidden">
+        <h2>Vaccine cabinet</h2>
+        <div class="vaccines">
+          <figure>
+            <img class="clicky" src="overlay/blueVaccine.png" alt="Blue vaccine" onclick="pickUpVaccine(this)">
+            <img class="paper" src="overlay/survive pigpen.png" alt="Coded label">
+          </figure>
+          <figure>
+            <img class="clicky" src="overlay/greenVaccine.png" alt="Green vaccine" onclick="pickUpVaccine(this)">
+            <img class="paper" src="overlay/expire pigpen.png" alt="Coded label">
+          </figure>
+          <figure>
+            <img class="clicky" src="overlay/orangeVaccine.png" alt="Orange vaccine" onclick="pickUpVaccine(this)">
+            <img class="paper" src="overlay/death pigpen.png" alt="Coded label">
+          </figure>
+          <figure>
+            <img class="clicky" src="overlay/redVaccine.png" alt="Red vaccine" onclick="pickUpVaccine(this)">
+            <img class="paper" src="overlay/grave pigpen.png" alt="Coded label">
+          </figure>
+        </div>
+        <button class="button" onclick="openSection('room4-key')">Next page</button>
+      </div>
+
+      <div id="room4-key" class="modal-section hidden">
+        <img src="overlay/pigpenkey.webp" alt="Cipher key">
+        <button class="button" onclick="openSection('room4-cabinet')">Back</button>
+      </div>
+
+      <div id="room4-clipboard" class="modal-section paper hidden">
+        <h2>Research journal</h2>
+        <p>
+          - Test the different vaccines on patient 67.<br>
+          - Find a way to safely remove his leg for further testing on more competent patients.<br>
+          - Might just have to cleave the leg off, it isn't responding to commands...<br>
+          - Trial 5 ended in catastrophic failure. Oh well...
+        </p>
+      </div>
+
+      <button id="modal-close" class="button">Close</button>
+    </div>
   </div>
 
-  <div id="vaccineModal" class="modal center-content hidden">
-      <span class="close" onclick="closeModal()">&times;</span>
-      <div class="nextBox clicky" onclick="nextModal()">
-        <img src="overlay/right arrow.png"/>
-      </div>
-
-      <div class="modal-body center-content">
-        <div class="row center-content">
-        <img class="clicky" style="position: absolute; top: 10px; right: 100px; height: 50%; width: auto;" src="overlay/redVaccine.png" onclick="pickUpVaccine(this)"/>
-        <img style="position: absolute; top: 385px; right: 0px; height: auto; width: 25%;" src="overlay/grave pigpen.png"/>
- 
-        <img class="clicky" style="position: absolute; top: 10px; right: 750px; height: 50%; width: auto;" src="overlay/greenVaccine.png" onclick="pickUpVaccine(this)"/>
-        <img style="position: absolute; top: 385px; right: 620px; height: auto; width: 25%;" src="overlay/expire pigpen.png"/>
-        </div>
-        <div class="row center-content">
-          <img class="clicky" style="position: absolute; top: 220px; right: 1100px; height: 50%; width: auto;" src="overlay/blueVaccine.png" onclick="pickUpVaccine(this)"/>
-          <img style="position: absolute; top: 595px; right: 940px; height: auto; width: 25%;" src="overlay/survive pigpen.png"/>
-        
-          <img class="clicky" style="position: absolute; top: 220px; right: 400px; height: 50%; width: auto;" src="overlay/orangeVaccine.png" onclick="pickUpVaccine(this)"/>
-          <img style="position: absolute; top: 595px; right: 250px; height: auto; width: 25%;" src="overlay/death pigpen.png"/>
-
-        </div>
-      </div>
-    </div>
-    
-    <div id = "pigpenModal" class="modal center-content hidden">
-      <span class="close" onclick="closeModal()">&times;</span>
-      <div class="nextBox clicky" onclick="nextModal()">
-        <img src="overlay/right arrow.png"/>
-      </div>
-      <div class="modal-body center-content">
-        <img style="position: absolute; top: 10%; right: 7%;" src="overlay/pigpenkey.webp"/>
-      </div>
-    </div>
-  
   <audio id="SPLAT" src="sounds/deathSplatSoundEffect.mp3"></audio>
   <audio id="equipSound" src="sounds/equipSound.mp3"></audio>
   <audio id="returnByDeath" src="sounds/returnByDeathSound.mp3"></audio>

@@ -68,6 +68,7 @@ function addItem(id) {
   if (!hasItem(id)) {
     inventory.items.push(id);
     saveInventory();
+    showHintOnce("inventory", "Press Tab to see what you're carrying.");
   }
 }
 
@@ -97,12 +98,12 @@ function getEquippedItem() {
 
 const inventoryScreen = document.createElement("div");
 inventoryScreen.id = "inventory";
-inventoryScreen.className = "hidden";
+inventoryScreen.className = "overlay hidden";
 inventoryScreen.innerHTML =
-  '<div id="inventory-box">' +
+  '<div class="panel">' +
   "<h2>Inventory</h2>" +
   '<div id="inventory-slots"></div>' +
-  "<p>Click an item to equip or unequip it. Press Tab to close.</p>" +
+  '<p class="small">Click an item to equip it. Tab closes.</p>' +
   "</div>";
 document.body.appendChild(inventoryScreen);
 
@@ -166,103 +167,66 @@ function toggleInventory() {
 
 drawInventory();
 
-// ---------- Story and how-to-play dialogs ----------
-// Shown the first time you enter a room. Each entry in a list is one screen.
-const roomDialogs = {
-  room1: [
-    {
-      title: "St. Eric Hospital",
-      lines: [
-        "You are a nurse who worked at this hospital. One day you heard weird noises coming from the basement stairs.",
-        "You went down to investigate and found doctors doing crazy research on patients. When they saw you, they knocked you out and left you down here.",
-        "The only way to break the door and get out is to assemble the robot they were working on."
-      ]
-    },
-    {
-      title: "How to play",
-      lines: [
-        "Move: W A S D or the arrow keys.",
-        "Interact: stand next to something and press E. Press E or Esc to close a window.",
-        "Inventory: press Tab. Click an item to equip it or put it away.",
-        "Goal: find the robot's parts (a head, a body, 2 arms and 2 legs) and put the robot together."
-      ]
-    }
-  ],
-  room2: [
-    {
-      title: "The operating room",
-      lines: [
-        "The robot is built on the operating bed. Press E next to the bed to start.",
-        "Drag your parts into the squares and arrange them in the shape of the robot. Drag between squares to move a part.",
-        "The robot needs all 6 parts: a head, a body, 2 arms and 2 legs.",
-        "Once it is built, press E at the bed again to pick it up."
-      ]
-    }
-  ],
-  room3: [
-    {
-      title: "The computer room",
-      lines: [
-        "The computer here can print a part for the robot, but it is locked with a password.",
-        "Press E to use things, including picking up or putting back a tool.",
-        "Press Space to use the tool you are holding.",
-        "Use your mouse to click buttons on screens."
-      ]
-    }
-  ]
-};
+// ---------- Hints ----------
+// A small message that appears only when the player needs it
+const hintBox = document.createElement("div");
+hintBox.id = "hint";
+hintBox.className = "panel hidden";
+hintBox.setAttribute("aria-live", "polite");
+document.body.appendChild(hintBox);
 
+let hintTimer = null;
+
+function showHint(text) {
+  hintBox.textContent = text;
+  hintBox.classList.remove("hidden");
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(function () {
+    hintBox.classList.add("hidden");
+  }, 5000);
+}
+
+// Each of these is shown one time per game
+function showHintOnce(id, text) {
+  if (!sessionStorage.getItem("hint-" + id)) {
+    sessionStorage.setItem("hint-" + id, "shown");
+    showHint(text);
+  }
+}
+
+// ---------- Opening story ----------
 let storyOpen = false;
-let storyScreens = [];
 
 const storyScreen = document.createElement("div");
 storyScreen.id = "story";
-storyScreen.className = "hidden";
+storyScreen.className = "overlay hidden";
 storyScreen.innerHTML =
-  '<div id="story-box">' +
-  '<h2 id="story-title"></h2>' +
-  '<div id="story-text"></div>' +
-  '<button id="story-next"></button>' +
+  '<div class="panel">' +
+  "<h2>St. Eric Hospital</h2>" +
+  "<p>You're a nurse here. Strange noises led you down to the basement, where you caught the doctors experimenting on patients.</p>" +
+  "<p>They knocked you out and locked you in. Only the robot they were building is strong enough to break the door.</p>" +
+  '<button id="story-next" class="button">Wake up (E)</button>' +
   "</div>";
 document.body.appendChild(storyScreen);
 
-function showNextStoryScreen() {
-  const screen = storyScreens.shift();
-
-  if (!screen) {
-    storyScreen.classList.add("hidden");
-    storyOpen = false;
-    // Remembered until a new game is started
-    sessionStorage.setItem("seen-" + document.getElementById("room").dataset.room, "yes");
-    return;
-  }
-
-  document.getElementById("story-title").textContent = screen.title;
-  const text = document.getElementById("story-text");
-  text.innerHTML = "";
-
-  screen.lines.forEach(function (line) {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = line;
-    text.appendChild(paragraph);
-  });
-
-  document.getElementById("story-next").textContent =
-    storyScreens.length > 0 ? "Next (E)" : "Start (E)";
-  storyScreen.classList.remove("hidden");
-  storyOpen = true;
+function closeStory() {
+  storyScreen.classList.add("hidden");
+  storyOpen = false;
+  // Remembered until a new game is started
+  sessionStorage.setItem("seen-story", "yes");
+  showHintOnce("move", "Move with W A S D or the arrow keys.");
 }
 
-function showRoomDialog() {
+function showStory() {
   const room = document.getElementById("room").dataset.room;
 
-  if (roomDialogs[room] && !sessionStorage.getItem("seen-" + room)) {
-    storyScreens = roomDialogs[room].slice();
-    showNextStoryScreen();
+  if (room === "room1" && !sessionStorage.getItem("seen-story")) {
+    storyScreen.classList.remove("hidden");
+    storyOpen = true;
   }
 }
 
-document.getElementById("story-next").addEventListener("click", showNextStoryScreen);
+document.getElementById("story-next").addEventListener("click", closeStory);
 
 // ---------- Room setup ----------
 function createTiles() {
@@ -402,6 +366,10 @@ function movePlayer(direction) {
 
   document.getElementById("t" + newTileId).appendChild(player);
   playerTile = newTileId;
+
+  if (getNearbyInteractable()) {
+    showHintOnce("interact", "Press E to look at or use things next to you.");
+  }
 }
 
 function getNearbyInteractable() {
@@ -430,8 +398,14 @@ function openModal(text, image) {
     return;
   }
 
+  // Hide anything a room added to the popup last time
+  modal.querySelectorAll(".modal-section").forEach(function (section) {
+    section.classList.add("hidden");
+  });
+
   if (modalText) {
     modalText.textContent = text || "";
+    modalText.classList.toggle("hidden", !text);
   }
 
   if (image) {
@@ -443,6 +417,12 @@ function openModal(text, image) {
 
   modal.classList.remove("hidden");
   modalOpen = true;
+}
+
+// Opens the popup with one of the room's own sections inside it
+function openSection(sectionId, text) {
+  openModal(text);
+  document.getElementById(sectionId).classList.remove("hidden");
 }
 
 function closeModal() {
@@ -466,12 +446,21 @@ document.addEventListener("keydown", function (event) {
 
   const key = event.key.toLowerCase();
 
-  // A story dialog blocks everything until it is read
+  // The opening story blocks everything until it is read
   if (storyOpen) {
     event.preventDefault();
 
     if (!event.repeat && (key === "e" || key === "enter" || key === "escape")) {
-      showNextStoryScreen();
+      closeStory();
+    }
+
+    return;
+  }
+
+  // Let the player type in text boxes; only Esc closes the popup
+  if (event.target.tagName === "INPUT") {
+    if (key === "escape") {
+      closeModal();
     }
 
     return;
@@ -505,6 +494,8 @@ document.addEventListener("keydown", function (event) {
   }
 
   if (key === "e") {
+    // Stops the "e" being typed into a text box that opens
+    event.preventDefault();
     const name = getNearbyInteractable();
 
     if (name && currentLayout.onInteract) {
@@ -539,4 +530,4 @@ if (modalClose) {
 }
 
 document.addEventListener("DOMContentLoaded", createTiles);
-document.addEventListener("DOMContentLoaded", showRoomDialog);
+document.addEventListener("DOMContentLoaded", showStory);

@@ -22,24 +22,34 @@
     #player .robot { right: -10%; bottom: 0; width: 60%; height: 60%; }
 
     /* Building puzzle */
-    #board { display: grid; grid-template-columns: repeat(3, 80px); gap: 4px; }
-    .square { width: 80px; height: 80px; background: #333; border: 2px dashed #888; }
-    #tray { display: flex; justify-content: center; gap: 4px; min-width: 500px; min-height: 92px; margin-top: 12px; padding: 4px; border: 2px solid #888; }
-    .piece { position: relative; width: 76px; height: 76px; overflow: hidden; cursor: grab; }
+    #puzzle { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #board-area { position: relative; }
+    #board { display: grid; grid-template-columns: repeat(3, min(80px, 11vh)); gap: 4px; }
+    .square { width: min(80px, 11vh); height: min(80px, 11vh); background: #222; border: 2px dashed #888; }
+    #board-lock { position: absolute; inset: -4px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.85); border: 3px solid #8b0000; }
+    #tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: min(86vw, 500px); min-height: calc(min(76px, 10.4vh) + 14px); padding: 4px; background: #525050; border: 3px solid #030303; }
+    .piece { position: relative; width: min(76px, 10.4vh); height: min(76px, 10.4vh); overflow: hidden; cursor: grab; }
+    .piece[draggable="false"] { cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div id="room" data-room="room2"></div>
 
   <div id="modal" class="hidden">
-    <div id="modal-box">
+    <div id="modal-box" class="panel">
       <p id="modal-text"></p>
       <img id="modal-image" class="hidden" alt="">
-      <div id="puzzle" class="hidden">
-        <div id="board"></div>
+      <div id="puzzle" class="modal-section hidden">
+        <div id="board-area">
+          <div id="board"></div>
+          <div id="board-lock" class="hidden">
+            <h3>Locked</h3>
+            <p id="board-lock-text"></p>
+          </div>
+        </div>
         <div id="tray"></div>
       </div>
-      <button id="modal-close">Close</button>
+      <button id="modal-close" class="button">Close</button>
     </div>
   </div>
 

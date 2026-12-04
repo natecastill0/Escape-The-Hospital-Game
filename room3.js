@@ -93,11 +93,14 @@ function room3Sleep(ms) {
 function room3OpenDesk() {
   if (!room3DeskSolved) {
     openModal("", room3Images.computer);
-    setTimeout(room3CheckPassword, 100);
+    const input = document.getElementById("room3-password");
+    document.getElementById("room3-login").classList.remove("hidden");
+    input.value = "";
+    input.focus();
   } else if (!room3ArmPrinted) {
     openModal("", room3Images.compPrint);
   } else {
-    openModal("The arm has already been printed.", room3Images.compCorrect);
+    openModal("The printer is empty now.", room3Images.compCorrect);
   }
 }
 
@@ -119,7 +122,7 @@ function room3PrintArm() {
   room3ArmPrinted = true;
   sessionStorage.setItem("room3Arm", "printed");
   addItem("printedArm");
-  openModal("You printed the robot arm. It is in your inventory (Tab).", room3Images.compCorrect);
+  openModal("The printer hums and drops out a robot arm.", room3Images.compCorrect);
 }
 
 document.getElementById("modal-image").addEventListener("click", function (event) {
@@ -132,10 +135,14 @@ document.getElementById("modal-image").addEventListener("mousemove", function (e
   event.target.style.cursor = room3OnPrintButton(event) ? "pointer" : "default";
 });
 
-async function room3CheckPassword() {
+async function room3CheckPassword(event) {
+  event.preventDefault();
+
   const password = "opg";
-  const entry = (prompt("enter password: ") || "").replace(/\s/g, "").toLowerCase();
+  const entry = document.getElementById("room3-password").value.replace(/\s/g, "").toLowerCase();
   const modalImage = document.getElementById("modal-image");
+
+  document.getElementById("room3-login").classList.add("hidden");
 
   if (entry === password) {
     room3DeskSolved = true;
@@ -144,15 +151,21 @@ async function room3CheckPassword() {
 
     await room3Sleep(500);
 
-    modalImage.src = room3Images.compPrint;
+    // Skip this if the player already moved on to another popup
+    if (modalOpen && modalImage.src.includes(room3Images.compCorrect)) {
+      modalImage.src = room3Images.compPrint;
+    }
   } else {
     modalImage.src = room3Images.compIncorrect;
   }
 }
 
+document.getElementById("room3-login").addEventListener("submit", room3CheckPassword);
+
 function room3ToggleMop() {
   if (heldItem !== "mop") {
     setHeldItem("mop");
+    showHintOnce("space", "Press Space to use what you're holding.");
   } else {
     setHeldItem(null);
   }
@@ -184,7 +197,11 @@ function room3OpenFridge() {
   openModal("", noBloodLeft ? room3Images.fridgeOpen : room3Images.fridgePost);
 }
 
-function room3ModalChange(){
+function room3ModalChange(event) {
+  if (event.target.tagName === "BUTTON") {
+    return;
+  }
+
   const modalImage = document.getElementById("modal-image");
 
   if (modalImage.src.includes(room3Images.fridgeOpen)) {

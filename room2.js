@@ -119,7 +119,6 @@ function room2SetUp() {
 
 function room2ShowMessage(text) {
   openModal(text);
-  document.getElementById("puzzle").classList.add("hidden");
 }
 
 function room2PlaceOnGrid(element, column, row) {
@@ -187,16 +186,14 @@ function room2PickUpPart(name) {
   room2Progress.found.push(name);
   room2SaveProgress();
   addItem(name);
-  room2ShowMessage("You picked up the " + name + " (" + room2PartCount() + "/" + room2PartTotal + ").");
+  room2ShowMessage("You pick up a " + items[name].name.toLowerCase() + ". (" + room2PartCount() + "/" + room2PartTotal + " parts)");
 }
 
 function room2UseTable() {
   if (room2Progress.hasRobot) {
-    room2ShowMessage("The table is empty.");
+    room2ShowMessage("The operating bed is empty.");
   } else if (room2Progress.powered) {
     room2PickUpRobot();
-  } else if (room2PartCount() === 0) {
-    room2ShowMessage("You need robot parts first (0/" + room2PartTotal + ").");
   } else {
     room2OpenBuildPuzzle();
   }
@@ -204,9 +201,18 @@ function room2UseTable() {
 
 function room2OpenBuildPuzzle() {
   room2Board = Array(9).fill(null);
-  openModal("Drag your parts into the squares to build the robot. You have " + room2PartCount() + " of " + room2PartTotal + ".");
-  document.getElementById("puzzle").classList.remove("hidden");
+  const locked = room2IsLocked();
+
+  openSection("puzzle", locked ? "" : "Drag each part into place.");
+  document.getElementById("board-lock").classList.toggle("hidden", !locked);
+  document.getElementById("board-lock-text").textContent =
+    room2PartCount() + " of " + room2PartTotal + " parts";
   room2DrawPuzzle();
+}
+
+// Nothing can go on the table until every part has been found
+function room2IsLocked() {
+  return room2PartCount() < room2PartTotal;
 }
 
 function room2MakePiece(id) {
@@ -214,7 +220,7 @@ function room2MakePiece(id) {
   piece.className = "piece " + items[id].icon;
   piece.title = items[id].name;
   piece.dataset.item = id;
-  piece.draggable = true;
+  piece.draggable = !room2IsLocked();
   piece.addEventListener("dragstart", function (event) {
     event.dataTransfer.setData("text/plain", id);
   });
@@ -258,7 +264,7 @@ function room2DrawPuzzle() {
 }
 
 function room2MovePart(id, index) {
-  if (!room2PartKinds[id] || !hasItem(id)) {
+  if (room2IsLocked() || !room2PartKinds[id] || !hasItem(id)) {
     return;
   }
 
@@ -294,7 +300,7 @@ function room2FinishRobot() {
   // The parts are now built into the robot
   Object.keys(room2PartKinds).forEach(removeItem);
   room2BuildRobotOnBed();
-  room2ShowMessage("The robot is finished! Press E at the table again to take it.");
+  room2ShowMessage("The robot is whole. Use the bed again to take it.");
 }
 
 function room2AddRobot(parent) {
@@ -315,5 +321,5 @@ function room2PickUpRobot() {
   addItem("robot");
   document.getElementById("robot-on-bed").remove();
   room2AddRobot(player);
-  room2ShowMessage("You picked up the robot.");
+  room2ShowMessage("You take the robot with you.");
 }

@@ -54,7 +54,7 @@ rooms.room1 = {
     } else if (name === "body") {
       room1PickUpBody();
     } else if (name === "sus_note..png") {
-      alert ("this is a note");
+      room1ReadNote();
     }
 
   }
@@ -67,8 +67,7 @@ function room1PowerIsOn() {
 // Each fuse box in the room only shows its own box button
 function room1FuseBox(boxNumber) {
   room1CurrentBox = boxNumber;
-  openModal("", null);
-  document.getElementById("room1-puzzle").classList.remove("hidden");
+  openSection("room1-puzzle");
   room1SelectedWire = "";
   room1HighlightWire("");
 
@@ -80,9 +79,9 @@ function room1FuseBox(boxNumber) {
   if (room1PowerIsOn()) {
     room1ShowMessage("The power is already back on.");
   } else if (room1ConnectedBoxes.includes(boxNumber)) {
-    room1ShowMessage("Box " + boxNumber + " is done. Find the other fuse boxes.");
+    room1ShowMessage("Box " + boxNumber + " is already humming.");
   } else {
-    room1ShowMessage("This is Box " + boxNumber + ". Choose a wire, then click the box.");
+    room1ShowMessage("Box " + boxNumber + " is dead. Pick a wire, then the box.");
   }
 }
 
@@ -103,7 +102,7 @@ function room1HighlightWire(color) {
 function room1ChooseWire(color) {
   room1SelectedWire = color;
   room1HighlightWire(color);
-  room1ShowMessage("You picked the " + color + " wire. Now choose a fuse box.");
+  room1ShowMessage("You hold the " + color + " wire.");
 }
 
 function room1ConnectWire(boxNumber) {
@@ -122,7 +121,7 @@ function room1ConnectWire(boxNumber) {
   }
 
   if (room1CorrectWires[boxNumber] !== room1SelectedWire) {
-    room1ShowMessage("That wire does not go to this box. Try another wire.");
+    room1ShowMessage("Sparks fly. That wire doesn't belong here.");
     return;
   }
 
@@ -133,11 +132,11 @@ function room1ConnectWire(boxNumber) {
   room1HighlightWire("");
 
   if (room1PowerIsOn()) {
-    room1ShowMessage("All three wires are connected. The power is back on!");
+    room1ShowMessage("The power is back. You hear doors unlock.");
     room1OpenDoors();
     setTimeout(closeModal, 1500);
   } else {
-    room1ShowMessage("Correct! Box " + boxNumber + " is done. Find the other fuse boxes.");
+    room1ShowMessage("Box " + boxNumber + " hums to life.");
   }
 }
 
@@ -190,13 +189,25 @@ function room1PickUpBody() {
   addItem("body");
   sessionStorage.setItem("room1Body", "taken");
   room1RemoveBody();
-  openModal("You picked up the robot body. It is in your inventory (Tab).");
-  document.getElementById("room1-puzzle").classList.add("hidden");
+  openModal("You pick up the robot's body.");
 }
 
 // Keep the body gone when you come back
 document.addEventListener("DOMContentLoaded", function () {
   if (sessionStorage.getItem("room1Body") === "taken") {
     room1RemoveBody();
+  }
+});
+
+function room1ReadNote() {
+  sessionStorage.setItem("room1Note", "read");
+  document.getElementById("t93").classList.remove("interactable");
+  openSection("room1-note");
+}
+
+// The note glows until you have read it
+document.addEventListener("DOMContentLoaded", function () {
+  if (!sessionStorage.getItem("room1Note")) {
+    document.getElementById("t93").classList.add("interactable");
   }
 });

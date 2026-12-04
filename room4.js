@@ -1,10 +1,10 @@
 //mark js
 //maybe make something in the corner that falls over and gas expands and then you have to be quick to escape
-//alert("Welcome to Room 4, use WASD to move, E to interact, you have 2 minutes, vaccinate the guy and take his limb! good luck!");
 let hasRun = false;
 let vaccinated = false;
 let dialogueTimer = null;
 let counter = 0;
+let timedOut = false;
 const room4Vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
 const room4Supplies = ["scalpel", ...room4Vaccines];
 function room4Done() {
@@ -43,7 +43,7 @@ rooms.room4 = {
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {
       document.getElementById("t21").classList.remove("interactable");
-      document.getElementById("vaccineModal").classList.remove("hidden");
+      openSection("room4-cabinet");
     }
     else if (name == "Guy_With_Leg") {
       document.getElementById("t27").classList.remove("interactable");
@@ -68,13 +68,12 @@ rooms.room4 = {
         vaccinated = true;
       } else if (room4Vaccines.includes(equipped)) {
         if (counter == 0) {
-          timeLeft = timeLeft / 2;
+          timeLeft = Math.floor(timeLeft / 2);
           counter ++;
         } else {
           timeLeft = timeLeft - 20;
         }
         dialogueThing(listOfDialogue[3]);
-        Math.floor(timeLeft);
       } else {
         // Nothing equipped, or an item that does nothing here
         dialogueThing(listOfDialogue[0]);
@@ -86,14 +85,23 @@ rooms.room4 = {
       } else {
         document.getElementById("equipSound").currentTime = 0;
         document.getElementById("equipSound").play();
+        showHint("Scalpel equipped.");
         addItem("scalpel");
         equipItem("scalpel");
-        alert("Scalpel has been Equipped");
       }
     }
-   else if (name == "clipboard") {
-      openClipBoard();
-   } 
+    else if (name == "clipboard") {
+      openSection("room4-clipboard");
+    }
+  },
+  onModalClose: function () {
+    // The room starts over once you close the "time's up" message
+    if (timedOut) {
+      timedOut = false;
+      document.getElementById("returnByDeath").currentTime = 0;
+      document.getElementById("returnByDeath").play();
+      resetRoom();
+    }
   }
 };
 
@@ -102,11 +110,11 @@ window.addEventListener("load", function() {
   document.getElementById("t27").classList.add("interactable");
 });
 
-const listOfDialogue = ["It's unfortunate this guy passed away in this dump, though to not end up like this I must take his robotic leg!", 
-                        "Before cutting his leg off, I must make sure to vaccinate the area!",
-                        "I have done it! I now need the scalpel to cut off his leg and take it with me!",
-                        "I injected the wrong vaccine! I am running out of time.",
-                        "I now have his leg! I must leave now."];
+const listOfDialogue = ["Poor man... the doctors did this to him. I need that robotic leg, or I'll end up the same way.",
+                        "I should vaccinate the area before I cut.",
+                        "Done. Now I need the scalpel.",
+                        "Wrong vaccine! I'm losing time.",
+                        "I have the leg. Time to go."];
 
 
 function dialogueThing(passedDialogue) {
@@ -129,36 +137,6 @@ function skipDialogue() {
   hasRun = false;
 }
 
-function closeClipBoard() {
-  document.getElementById("clipboardModal").classList.add("hidden");
-}
-
-function openClipBoard() {
-  document.getElementById("clipboardModal").classList.remove("hidden");
-}
-
-let vaccineModal = true;
-
-function closeModal() {
-  if (vaccineModal == true) {
-    document.getElementById("vaccineModal").classList.add("hidden");
-  } else {
-    document.getElementById("pigpenModal").classList.add("hidden");
-  }
-}
-
-function nextModal() {
-  if (vaccineModal == true) {
-    vaccineModal = false;
-    document.getElementById("vaccineModal").classList.add("hidden");
-    document.getElementById("pigpenModal").classList.remove("hidden");
-  } else if (vaccineModal == false) {
-    vaccineModal = true;
-    document.getElementById("pigpenModal").classList.add("hidden");
-    document.getElementById("vaccineModal").classList.remove("hidden"); 
-  }
-}
-
 function pickUpVaccine(vaccine) {
   closeModal();
 
@@ -173,6 +151,7 @@ function pickUpVaccine(vaccine) {
 
   document.getElementById("equipSound").currentTime = 0;
   document.getElementById("equipSound").play();
+  showHint(items[id].name + " equipped.");
   addItem(id);
   equipItem(id);
 }
@@ -196,10 +175,12 @@ function startTimer() {
 }
 
 function timeUp() {
-  alert("Time's up!");
-  document.getElementById("returnByDeath").currentTime = 0;
-  document.getElementById("returnByDeath").play();
-  resetRoom();
+  if (inventoryOpen) {
+    toggleInventory();
+  }
+
+  timedOut = true;
+  openModal("Time's up! Everything goes dark...");
 }
 
 function resetRoom() {
@@ -232,19 +213,14 @@ function resetRoom() {
   document.getElementById("dialogueText").textContent = "";
   hasRun = false;
 
-  // 6. Close modals and reset which one shows first
-  document.getElementById("vaccineModal").classList.add("hidden");
-  document.getElementById("pigpenModal").classList.add("hidden");
-  vaccineModal = true;
-
-  // 7. Put the player back at the start (variables come from engine.js)
+  // 6. Put the player back at the start (variables come from engine.js)
   playerTile = rooms.room4.playerStart;
   document.getElementById("t" + playerTile).appendChild(player);
   facing = null;
   heldItem = null;
   updatePlayerSprite();
 
-  // 8. Reset and restart the timer
+  // 7. Reset and restart the timer
   clearInterval(timerInterval);
   timerInterval = null;
   timeLeft = 120;
