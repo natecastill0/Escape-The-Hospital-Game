@@ -110,9 +110,7 @@ function room2SetUp() {
   Object.keys(room2PartTiles).forEach(room2AddPart);
   room2Progress.found.forEach(room2RemovePart);
 
-  if (room2Progress.hasRobot) {
-    room2AddRobot(player);
-  } else if (room2Progress.powered) {
+  if (room2Progress.powered && !room2Progress.hasRobot) {
     room2BuildRobotOnBed();
   }
 }
@@ -303,14 +301,9 @@ function room2FinishRobot() {
   room2ShowMessage("The robot is whole. Use the bed again to take it.");
 }
 
-function room2AddRobot(parent) {
-  const robot = room2AddDiv(parent, "robot robot-art");
-  addRobotPieces(robot);
-  return robot;
-}
-
 function room2BuildRobotOnBed() {
-  const robot = room2AddRobot(document.getElementById("room"));
+  const robot = room2AddDiv(document.getElementById("room"), "robot robot-art");
+  addRobotPieces(robot);
   robot.id = "robot-on-bed";
   room2PlaceOnGrid(robot, 7.5, 3.7);
 }
@@ -319,7 +312,7 @@ function room2PickUpRobot() {
   room2Progress.hasRobot = true;
   room2SaveProgress();
   addItem("robot");
+  equipItem("robot");
   document.getElementById("robot-on-bed").remove();
-  room2AddRobot(player);
   room2ShowMessage("You take the robot with you.");
 }

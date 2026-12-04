@@ -237,6 +237,18 @@ body {
   background-size: 100% 100%;
 }
 
+#player {
+  position: relative;
+}
+
+.carried-robot {
+  position: absolute;
+  right: -10%;
+  bottom: 0;
+  width: 60%;
+  height: 60%;
+}
+
 #player.facing-left {
   background-image: url("sprites/playerL.png");
 }

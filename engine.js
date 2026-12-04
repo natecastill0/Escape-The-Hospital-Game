@@ -58,6 +58,23 @@ let inventoryOpen = false;
 function saveInventory() {
   sessionStorage.setItem("inventory", JSON.stringify(inventory));
   drawInventory();
+  updateCarriedRobot();
+}
+
+// Shows the robot beside the player while it is equipped
+function updateCarriedRobot() {
+  const carried = player.querySelector(".carried-robot");
+
+  if (inventory.equipped !== "robot") {
+    if (carried) {
+      carried.remove();
+    }
+  } else if (!carried) {
+    const robot = document.createElement("div");
+    robot.className = "carried-robot robot-art";
+    addRobotPieces(robot);
+    player.appendChild(robot);
+  }
 }
 
 function hasItem(id) {
@@ -166,6 +183,7 @@ function toggleInventory() {
 }
 
 drawInventory();
+updateCarriedRobot();
 
 // ---------- Hints ----------
 // A small message that appears only when the player needs it

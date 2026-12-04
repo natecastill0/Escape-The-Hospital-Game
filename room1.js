@@ -42,7 +42,9 @@ rooms.room1 = {
     31: "fuse-box-2",
     71: "fuse-box-3",
     82: "body",
-    93: "sus_note..png"
+    93: "sus_note..png",
+    136: "exit-door",
+    137: "exit-door"
   },
   exits: {
     8: {page: "room2.html", start: 120},
@@ -55,10 +57,41 @@ rooms.room1 = {
       room1PickUpBody();
     } else if (name === "sus_note..png") {
       room1ReadNote();
+    } else if (name === "exit-door") {
+      room1UseExitDoor();
     }
 
+  },
+  onModalClose: function () {
+    // Closing the ending takes you back to the start screen
+    if (room1Escaped) {
+      window.location.href = "index.html";
+    }
   }
 };
+
+let room1Escaped = false;
+
+// Only the robot can break the final door, and it has to be equipped
+function room1UseExitDoor() {
+  if (getEquippedItem() !== "robot") {
+    openModal("The iron door won't budge. You aren't strong enough.");
+
+    if (hasItem("robot")) {
+      showHint("Equip the robot from your inventory (Tab).");
+    }
+
+    return;
+  }
+
+  room1Escaped = true;
+  document.getElementById("hint").classList.add("hidden");
+  [136, 137].forEach(function (id) {
+    document.getElementById("t" + id).className = "tile floor";
+  });
+  openModal("The robot tears the door off its hinges. You escape St. Eric Hospital!");
+  document.getElementById("modal-close").textContent = "Play again";
+}
 
 function room1PowerIsOn() {
   return room1ConnectedBoxes.length === Object.keys(room1CorrectWires).length;
