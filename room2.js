@@ -38,7 +38,6 @@ rooms.room2 = {
     96: "floor",
     136: "floor",
     137: "floor",
-    138: "floor",
   },
   furniture: [
     { name: "operating bed", sheet: room2MedicalSheet, x: 7, y: 4, width: 2, height: 1.21, crop: "48 140 355 214" },
