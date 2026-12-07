@@ -35,7 +35,8 @@ rooms.room1 = {
     136: "tiles/doors/iron_door_left.png",
     137: "tiles/doors/iron_door_right.png",
     82: "tiles/objects/body.png",
-    93: "tiles/objects/sus_note..png"
+    93: "tiles/objects/sus_note..png",
+    60: "tiles/objects/bio_trash.png",
   },
   interactables: {
     18: "fuse-box-1",
