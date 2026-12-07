@@ -35,7 +35,10 @@ rooms.room2 = {
     81: "floor",
     64: "floor",
     80: "floor",
-    96: "floor"
+    96: "floor",
+    136: "floor",
+    137: "floor",
+    138: "floor",
   },
   furniture: [
     { name: "operating bed", sheet: room2MedicalSheet, x: 7, y: 4, width: 2, height: 1.21, crop: "48 140 355 214" },
@@ -56,11 +59,6 @@ rooms.room2 = {
     109: "arm",
     72: "table",
     73: "table"
-  },
-  objects:{
-    136: "iron-door-left",
-    137: "iron-door-middle",
-    138: "iron-door-right",
   },
   exits: {
     136: { page: "room1.html", start: 24 },
