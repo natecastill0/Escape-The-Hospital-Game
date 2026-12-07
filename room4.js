@@ -7,6 +7,7 @@ let counter = 0;
 let timedOut = false;
 const room4Vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
 const room4Supplies = ["scalpel", ...room4Vaccines];
+let correctVaccine;
 function room4Done() {
   return sessionStorage.getItem("room4") === "done";
 }

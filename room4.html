@@ -35,25 +35,33 @@
         <h2>Vaccine cabinet</h2>
         <div class="vaccines">
           <figure>
-            <img class="clicky" src="overlay/blueVaccine.png" alt="Blue vaccine" onclick="pickUpVaccine(this)">
-            <img class="paper" src="overlay/survive pigpen.png" alt="Coded label">
+            <img id="vac1" class="clicky" src="overlay/blueVaccine.png" alt="Blue vaccine" onclick="pickUpVaccine(this)">
+            <img id = "paper1" class="paper" src="overlay/survive pigpen.png" alt="Coded label">
           </figure>
           <figure>
-            <img class="clicky" src="overlay/greenVaccine.png" alt="Green vaccine" onclick="pickUpVaccine(this)">
-            <img class="paper" src="overlay/expire pigpen.png" alt="Coded label">
+            <img id="vac2" class="clicky" src="overlay/greenVaccine.png" alt="Green vaccine" onclick="pickUpVaccine(this)">
+            <img id = "paper2" class="paper" src="overlay/expire pigpen.png" alt="Coded label">
           </figure>
           <figure>
-            <img class="clicky" src="overlay/orangeVaccine.png" alt="Orange vaccine" onclick="pickUpVaccine(this)">
-            <img class="paper" src="overlay/death pigpen.png" alt="Coded label">
+            <img id="vac3" class="clicky" src="overlay/orangeVaccine.png" alt="Orange vaccine" onclick="pickUpVaccine(this)">
+            <img id = "paper3" class="paper" src="overlay/death pigpen.png" alt="Coded label">
           </figure>
           <figure>
-            <img class="clicky" src="overlay/redVaccine.png" alt="Red vaccine" onclick="pickUpVaccine(this)">
-            <img class="paper" src="overlay/grave pigpen.png" alt="Coded label">
+            <img id="vac4" class="clicky" src="overlay/redVaccine.png" alt="Red vaccine" onclick="pickUpVaccine(this)">
+            <img id = "paper4" class="paper" src="overlay/grave pigpen.png" alt="Coded label">
           </figure>
         </div>
         <button class="button" onclick="openSection('room4-key')">Next page</button>
       </div>
+      <script>
+        const vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
+        const vacId = ["vac1", "vac2", "vac3", "vac4"];
+        const vacLabel = ["overlay/survive pigpen.png", "overlay/expire pigpen.png", "overlay/death pigpen.png", "overlay/grave pigpen.png"];
+        vacId.forEach(element => {
+          document.getElementById(element).src = "overlay/" + vaccines[Math.floor(Math.random() * 4)] + ".png";
+        });
 
+      </script>
       <div id="room4-key" class="modal-section hidden">
         <img src="overlay/pigpenkey.webp" alt="Cipher key">
         <button class="button" onclick="openSection('room4-cabinet')">Back</button>
