@@ -30,9 +30,6 @@ let room2Progress = { found: [], powered: false, hasRobot: false };
 rooms.room2 = {
   playerStart: 57,
   doorTiles: {
-    136: "iron-door-left",
-    137: "iron-door-middle",
-    138: "iron-door-right",
     49: "floor",
     65: "floor",
     81: "floor",
@@ -59,6 +56,11 @@ rooms.room2 = {
     109: "arm",
     72: "table",
     73: "table"
+  },
+  objects:{
+    136: "iron-door-left",
+    137: "iron-door-middle",
+    138: "iron-door-right",
   },
   exits: {
     136: { page: "room1.html", start: 24 },
