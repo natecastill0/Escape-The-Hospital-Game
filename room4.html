@@ -54,19 +54,34 @@
         <button class="button" onclick="openSection('room4-key')">Next page</button>
       </div>
       <script>
-        let vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
-        let vacId = ["vac1", "vac2", "vac3", "vac4"];
-        let vacLabel = ["expire pigpen", "death pigpen", "grave pigpen"];
-        let vacLabelID = ["paper1", "paper2", "paper3", "paper4"];
-        vacId.forEach(element => {
-          document.getElementById(element).src = "overlay/" + vaccines[Math.floor(Math.random() * 4)] + ".png";
-        });
-        vacLabelID.forEach(element => {
-          document.getElementById(element).src = "overlay/" + vacLabel[Math.floor(Math.random() * 3)] + ".png";
-        });
-        document.getElementById(vacLabelID[Math.floor(Math.random() * 3)]).src = "overlay/survive pigpen.png";
-        let pair = (1, 2);
-      </script>
+        const cabinetVaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
+        const wrongLabels = ["expire pigpen", "death pigpen", "grave pigpen"];
+
+        function shuffle(arr) {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        }
+
+        // Each color appears exactly once, in a random slot
+        const shuffledVaccines = shuffle(cabinetVaccines);
+        // Each wrong label appears exactly once too
+        const labelPool = shuffle(wrongLabels);
+        // Which slot (0-3) holds the correct vaccine
+        const rightSlot = Math.floor(Math.random() * 4);
+
+        for (let i = 0; i < 4; i++) {
+          document.getElementById("vac" + (i + 1)).src = "overlay/" + shuffledVaccines[i] + ".png";
+          document.getElementById("paper" + (i + 1)).src =
+            "overlay/" + (i === rightSlot ? "survive pigpen" : labelPool.pop()) + ".png";
+        }
+
+        // The NAME of the correct vaccine, e.g. "blueVaccine"
+        let correctVaccine = shuffledVaccines[rightSlot];
+  </script>
       <div id="room4-key" class="modal-section hidden">
         <img src="overlay/pigpenkey.webp" alt="Cipher key">
         <button class="button" onclick="openSection('room4-cabinet')">Back</button>
