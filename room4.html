@@ -54,13 +54,18 @@
         <button class="button" onclick="openSection('room4-key')">Next page</button>
       </div>
       <script>
-        const vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
-        const vacId = ["vac1", "vac2", "vac3", "vac4"];
-        const vacLabel = ["overlay/survive pigpen.png", "overlay/expire pigpen.png", "overlay/death pigpen.png", "overlay/grave pigpen.png"];
+        let vaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
+        let vacId = ["vac1", "vac2", "vac3", "vac4"];
+        let vacLabel = ["expire pigpen", "death pigpen", "grave pigpen"];
+        let vacLabelID = ["paper1", "paper2", "paper3", "paper4"];
         vacId.forEach(element => {
           document.getElementById(element).src = "overlay/" + vaccines[Math.floor(Math.random() * 4)] + ".png";
         });
-
+        vacLabelID.forEach(element => {
+          document.getElementById(element).src = "overlay/" + vacLabel[Math.floor(Math.random() * 3)] + ".png";
+        });
+        document.getElementById(vacLabelID[Math.floor(Math.random() * 3)]).src = "overlay/survive pigpen.png";
+        let pair = (1, 2);
       </script>
       <div id="room4-key" class="modal-section hidden">
         <img src="overlay/pigpenkey.webp" alt="Cipher key">
