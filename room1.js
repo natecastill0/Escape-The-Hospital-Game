@@ -29,13 +29,16 @@ rooms.room1 = {
     77: "wall",
     31: "fuse-box",
     71: "fuse-box",
-    18: "fuse-box"
+    18: "fuse-box",
+    135: "exit-sign-left",
+    138: "exit-sign-right"
   },
   objects: {
     136: "tiles/doors/iron_door_left.png",
     137: "tiles/doors/iron_door_right.png",
     82: "tiles/objects/body.png",
-    93: "tiles/objects/sus_note..png"
+    93: "tiles/objects/sus_note..png",
+    60: "tiles/objects/bio_trash.png",
   },
   interactables: {
     18: "fuse-box-1",
@@ -165,7 +168,7 @@ function room1ConnectWire(boxNumber) {
   room1HighlightWire("");
 
   if (room1PowerIsOn()) {
-    room1ShowMessage("The power is back. You hear doors unlock.");
+    room1ShowMessage("The power is back. You hear a door unlock nearby.");
     room1OpenDoors();
     setTimeout(closeModal, 1500);
   } else {
@@ -189,14 +192,15 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
+// The power opens the door to the body room first. The far door only
+// unlocks once the body has been picked up.
 function room1OpenDoors() {
-  const doorTiles = rooms.room1.doorTiles;
+  const bodyTaken = sessionStorage.getItem("room1Body") === "taken";
+  const opened = bodyTaken ? [8, 9, 51, 52] : [51, 52];
 
-  for (const tileId in doorTiles) {
-    if (doorTiles[tileId].includes("door")) {
-      document.getElementById("t" + tileId).className = "tile floor";
-    }
-  }
+  opened.forEach(function (tileId) {
+    document.getElementById("t" + tileId).className = "tile floor";
+  });
 }
 
 ["red", "blue", "yellow"].forEach(function (color) {
@@ -222,7 +226,13 @@ function room1PickUpBody() {
   addItem("body");
   sessionStorage.setItem("room1Body", "taken");
   room1RemoveBody();
-  openModal("You pick up the robot's body.");
+
+  if (room1PowerIsOn()) {
+    room1OpenDoors();
+    openModal("You pick up the robot's body. Somewhere, another door unlocks.");
+  } else {
+    openModal("You pick up the robot's body.");
+  }
 }
 
 // Keep the body gone when you come back

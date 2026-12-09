@@ -15,18 +15,20 @@ body {
 
 @keyframes objectGlow {
   0% {
-    filter: brightness(1);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 235, 140, 0));
   }
   50% {
-    filter: brightness(1.7);
+    filter: brightness(2.1) saturate(1.3) drop-shadow(0 0 14px rgba(255, 235, 140, 1));
   }
   100% {
-    filter: brightness(1);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 235, 140, 0));
   }
 }
 
 .interactable {
-  animation: objectGlow 2s infinite ease-in-out;
+  position: relative;
+  z-index: 2;
+  animation: objectGlow 1.6s infinite ease-in-out;
 }
 
 .hidden {
@@ -188,6 +190,14 @@ body {
 
 .wall {
   background-image: url("tiles/wall_tile.png");
+}
+
+.exit-sign-left {
+  background-image: url("tiles/exit_sign_left.png");
+}
+
+.exit-sign-right {
+  background-image: url("tiles/exit_sign_right.png");
 }
 
 .fuse-box {

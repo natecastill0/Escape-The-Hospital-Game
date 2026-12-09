@@ -194,6 +194,11 @@ function mopFloor() {
 function room3OpenFridge() {
   const noBloodLeft = document.querySelector(".floorBlood") === null;
 
+  // The fridge glows until the floor is clean and it has really been opened
+  if (noBloodLeft) {
+    document.getElementById("t81").classList.remove("interactable");
+  }
+
   openModal("", noBloodLeft ? room3Images.fridgeOpen : room3Images.fridgePost);
 }
 
@@ -208,3 +213,7 @@ function room3ModalChange(event) {
     modalImage.src = room3Images.fridgeSrl;
   }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("t81").classList.add("interactable");
+});
