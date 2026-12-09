@@ -75,6 +75,13 @@ function updateCarriedRobot() {
     addRobotPieces(robot);
     player.appendChild(robot);
   }
+
+  // The robot hums while you carry it
+  if (inventory.equipped === "robot") {
+    startLoop("robot-hum");
+  } else {
+    stopLoop("robot-hum");
+  }
 }
 
 function hasItem(id) {
@@ -85,6 +92,7 @@ function addItem(id) {
   if (!hasItem(id)) {
     inventory.items.push(id);
     saveInventory();
+    playSound("pickup");
     showHintOnce("inventory", "Press Tab to see what you're carrying.");
   }
 }
@@ -121,6 +129,8 @@ inventoryScreen.innerHTML =
   "<h2>Inventory</h2>" +
   '<div id="inventory-slots"></div>' +
   '<p class="small">Click an item to equip it. Tab closes.</p>' +
+  '<label class="small" id="volume-label">Volume ' +
+  '<input type="range" id="volume" min="0" max="1" step="0.05" tabindex="-1"> (M mutes)</label>' +
   "</div>";
 document.body.appendChild(inventoryScreen);
 
@@ -170,6 +180,10 @@ function drawInventory() {
 
     slot.append(icon, label);
     slot.addEventListener("click", function () {
+      if (!equipped) {
+        playSound("equip");
+      }
+
       equipItem(equipped ? null : id);
     });
     slots.appendChild(slot);
@@ -179,6 +193,7 @@ function drawInventory() {
 function toggleInventory() {
   inventoryOpen = !inventoryOpen;
   inventoryScreen.classList.toggle("hidden", !inventoryOpen);
+  playSound(inventoryOpen ? "inventory-open" : "inventory-close");
   drawInventory();
 }
 
@@ -196,6 +211,7 @@ document.body.appendChild(hintBox);
 let hintTimer = null;
 
 function showHint(text) {
+  playSound("hint");
   hintBox.textContent = text;
   hintBox.classList.remove("hidden");
   clearTimeout(hintTimer);
@@ -384,6 +400,7 @@ function movePlayer(direction) {
 
   document.getElementById("t" + newTileId).appendChild(player);
   playerTile = newTileId;
+  playSound("step");
 
   if (getNearbyInteractable()) {
     showHintOnce("interact", "Press E to look at or use things next to you.");
@@ -433,6 +450,11 @@ function openModal(text, image) {
     modalImage.classList.add("hidden");
   }
 
+  if (!modalOpen) {
+    playSound("popup-open");
+    duckAmbience(true);
+  }
+
   modal.classList.remove("hidden");
   modalOpen = true;
 }
@@ -448,6 +470,11 @@ function closeModal() {
 
   if (modal) {
     modal.classList.add("hidden");
+  }
+
+  if (modalOpen) {
+    playSound("popup-close");
+    duckAmbience(false);
   }
 
   modalOpen = false;
@@ -549,3 +576,12 @@ if (modalClose) {
 
 document.addEventListener("DOMContentLoaded", createTiles);
 document.addEventListener("DOMContentLoaded", showStory);
+// The volume slider in the inventory
+const volumeSlider = document.getElementById("volume");
+volumeSlider.value = soundSettings.volume;
+volumeSlider.addEventListener("input", function () {
+  setVolume(Number(volumeSlider.value));
+});
+volumeSlider.addEventListener("change", function () {
+  volumeSlider.blur();
+});

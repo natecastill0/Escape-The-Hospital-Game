@@ -200,6 +200,10 @@ function room2OpenBuildPuzzle() {
   room2Board = Array(9).fill(null);
   const locked = room2IsLocked();
 
+  if (locked) {
+    playSound("locked");
+  }
+
   openSection("puzzle", locked ? "" : "Drag each part into place.");
   document.getElementById("board-lock").classList.toggle("hidden", !locked);
   document.getElementById("board-lock-text").textContent =
@@ -220,6 +224,7 @@ function room2MakePiece(id) {
   piece.draggable = !room2IsLocked();
   piece.addEventListener("dragstart", function (event) {
     event.dataTransfer.setData("text/plain", id);
+    playSound("part-drag");
   });
   return piece;
 }
@@ -277,6 +282,7 @@ function room2MovePart(id, index) {
   }
 
   room2DrawPuzzle();
+  playSound("part-drop");
 
   if (room2IsBuilt()) {
     room2FinishRobot();
@@ -297,6 +303,7 @@ function room2FinishRobot() {
   // The parts are now built into the robot
   Object.keys(room2PartKinds).forEach(removeItem);
   room2BuildRobotOnBed();
+  playSound("robot-complete");
   room2ShowMessage("The robot is whole. Use the bed again to take it.");
 }
 

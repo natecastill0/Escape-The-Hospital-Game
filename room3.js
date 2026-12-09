@@ -122,6 +122,7 @@ function room3PrintArm() {
   room3ArmPrinted = true;
   sessionStorage.setItem("room3Arm", "printed");
   addItem("printedArm");
+  playSound("printer");
   openModal("The printer hums and drops out a robot arm.", room3Images.compCorrect);
 }
 
@@ -147,6 +148,7 @@ async function room3CheckPassword(event) {
   if (entry === password) {
     room3DeskSolved = true;
     sessionStorage.setItem("room3Desk", "solved");
+    playSound("success");
     modalImage.src = room3Images.compCorrect;
 
     await room3Sleep(500);
@@ -156,6 +158,7 @@ async function room3CheckPassword(event) {
       modalImage.src = room3Images.compPrint;
     }
   } else {
+    playSound("error");
     modalImage.src = room3Images.compIncorrect;
   }
 }
@@ -165,6 +168,7 @@ document.getElementById("room3-login").addEventListener("submit", room3CheckPass
 function room3ToggleMop() {
   if (heldItem !== "mop") {
     setHeldItem("mop");
+    playSound("mop-pickup");
     showHintOnce("space", "Press Space to use what you're holding.");
   } else {
     setHeldItem(null);
@@ -173,6 +177,7 @@ function room3ToggleMop() {
 
 function mopFloor() {
   if (heldItem === "mop") {
+    playSound("mop");
     const currentTile = document.getElementById("t" + playerTile);
 
     if (currentTile.classList.contains("floorBlood")) {
@@ -193,6 +198,7 @@ function mopFloor() {
 
 function room3OpenFridge() {
   const noBloodLeft = document.querySelector(".floorBlood") === null;
+  playSound(noBloodLeft ? "cabinet" : "paper");
 
   // The fridge glows until the floor is clean and it has really been opened
   if (noBloodLeft) {
@@ -211,6 +217,7 @@ function room3ModalChange(event) {
 
   if (modalImage.src.includes(room3Images.fridgeOpen)) {
     modalImage.src = room3Images.fridgeSrl;
+    playSound("paper");
   }
 }
 

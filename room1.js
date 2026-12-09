@@ -78,6 +78,7 @@ let room1Escaped = false;
 // Only the robot can break the final door, and it has to be equipped
 function room1UseExitDoor() {
   if (getEquippedItem() !== "robot") {
+    playSound("door-locked");
     openModal("The iron door won't budge. You aren't strong enough.");
 
     if (hasItem("robot")) {
@@ -88,6 +89,12 @@ function room1UseExitDoor() {
   }
 
   room1Escaped = true;
+  stopLoop("robot-hum");
+  setAmbience("none");
+  playSound("door-break");
+  setTimeout(function () {
+    playSound("ending");
+  }, 700);
   document.getElementById("hint").classList.add("hidden");
   [136, 137].forEach(function (id) {
     document.getElementById("t" + id).className = "tile floor";
@@ -157,6 +164,7 @@ function room1ConnectWire(boxNumber) {
   }
 
   if (room1CorrectWires[boxNumber] !== room1SelectedWire) {
+    playSound("wire-wrong");
     room1ShowMessage("Sparks fly. That wire doesn't belong here.");
     return;
   }
@@ -166,8 +174,14 @@ function room1ConnectWire(boxNumber) {
   room1MarkConnected(boxNumber);
   room1SelectedWire = "";
   room1HighlightWire("");
+  playSound("wire-correct");
 
   if (room1PowerIsOn()) {
+    playSound("power-on");
+    setTimeout(function () {
+      playSound("doors-open");
+    }, 900);
+    room1PowerSounds();
     room1ShowMessage("The power is back. You hear a door unlock nearby.");
     room1OpenDoors();
     setTimeout(closeModal, 1500);
@@ -191,6 +205,18 @@ document.addEventListener("DOMContentLoaded", function () {
     room1OpenDoors();
   }
 });
+
+// Sparking fuse boxes until the power is back, then a steady hum
+function room1PowerSounds() {
+  if (room1PowerIsOn()) {
+    stopLoop("fuse-crackle");
+    setAmbience("ambience-room1-power");
+  } else {
+    startLoop("fuse-crackle");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", room1PowerSounds);
 
 // The power opens the door to the body room first. The far door only
 // unlocks once the body has been picked up.
@@ -229,6 +255,7 @@ function room1PickUpBody() {
 
   if (room1PowerIsOn()) {
     room1OpenDoors();
+    playSound("doors-open");
     openModal("You pick up the robot's body. Somewhere, another door unlocks.");
   } else {
     openModal("You pick up the robot's body.");
@@ -244,6 +271,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function room1ReadNote() {
   sessionStorage.setItem("room1Note", "read");
+  playSound("paper");
   document.getElementById("t93").classList.remove("interactable");
   openSection("room1-note");
 }

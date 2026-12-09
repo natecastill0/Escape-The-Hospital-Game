@@ -44,6 +44,7 @@ rooms.room4 = {
   onInteract: function (name) {
     if (name === "vaccine_cabinet") {
       document.getElementById("t21").classList.remove("interactable");
+      playSound("cabinet");
       openSection("room4-cabinet");
     }
     else if (name == "Guy_With_Leg") {
@@ -56,12 +57,14 @@ rooms.room4 = {
         dialogueThing(listOfDialogue[1]);
       } else if (equipped == "scalpel") {
         document.getElementById("blackScreenCover").classList.remove("hidden");
-        document.getElementById("SPLAT").play();
+        playSound("splat");
         setTimeout(() => {
           document.getElementById("blackScreenCover").classList.add("hidden");
           room4Supplies.forEach(removeItem);
           addItem("patientLeg");
           finishRoom4();
+          playSound("success");
+          playSound("doors-open");
           sessionStorage.setItem("room4", "done");
         }, 1250);
       } else if (equipped == correctVaccine) {
@@ -74,6 +77,7 @@ rooms.room4 = {
         } else {
           timeLeft = timeLeft - 20;
         }
+        playSound("error");
         dialogueThing(listOfDialogue[3]);
       } else {
         // Nothing equipped, or an item that does nothing here
@@ -84,8 +88,6 @@ rooms.room4 = {
       if (room4Done()) {
         return;
       } else {
-        document.getElementById("equipSound").currentTime = 0;
-        document.getElementById("equipSound").play();
         showHint("Scalpel equipped.");
         addItem("scalpel");
         equipItem("scalpel");
@@ -99,8 +101,7 @@ rooms.room4 = {
     // The room starts over once you close the "time's up" message
     if (timedOut) {
       timedOut = false;
-      document.getElementById("returnByDeath").currentTime = 0;
-      document.getElementById("returnByDeath").play();
+      playSound("return-by-death");
       resetRoom();
     }
   }
@@ -150,8 +151,7 @@ function pickUpVaccine(vaccine) {
     return items[name].image === image;
   });
 
-  document.getElementById("equipSound").currentTime = 0;
-  document.getElementById("equipSound").play();
+  playSound("glass");
   showHint(items[id].name + " equipped.");
   addItem(id);
   equipItem(id);
@@ -166,6 +166,15 @@ function startTimer() {
   timerInterval = setInterval(function () {
     timeLeft--;
     document.getElementById("timer").textContent = timeLeft;
+
+    // The last seconds tick, and the room grows louder
+    if (timeLeft <= 10 && timeLeft > 0) {
+      playSound("tick");
+    }
+
+    if (timeLeft <= 30) {
+      setLoopLevel("ambience-room4", 1.6);
+    }
 
     if (timeLeft <= 0) {
       document.getElementById("timer").textContent = 0;
@@ -225,6 +234,7 @@ function resetRoom() {
   clearInterval(timerInterval);
   timerInterval = null;
   timeLeft = 120;
+  setLoopLevel("ambience-room4", 1);
   document.getElementById("timer").textContent = timeLeft;
   startTimer();
 }
@@ -244,6 +254,7 @@ function finishRoom4() {
   removeLeg();
   doorsToFloor();
   clearInterval(timerInterval);
+  setLoopLevel("ambience-room4", 1);
 }
 
 document.addEventListener("DOMContentLoaded", function () {
