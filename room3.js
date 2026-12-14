@@ -169,7 +169,7 @@ function room3ToggleMop() {
   if (heldItem !== "mop") {
     setHeldItem("mop");
     playSound("mop-pickup");
-    showHintOnce("space", "Press Space to use what you're holding.");
+    showHintOnce("space", "Press e to use what you're holding.");
   } else {
     setHeldItem(null);
   }
