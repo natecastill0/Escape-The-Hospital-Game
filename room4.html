@@ -53,34 +53,64 @@
         </div>
         <button class="button" onclick="openSection('room4-key')">Next page</button>
       </div>
-      <script>
-        const cabinetVaccines = ["redVaccine", "greenVaccine", "blueVaccine", "orangeVaccine"];
-        const wrongLabels = ["expire pigpen", "death pigpen", "grave pigpen"];
+    <script>
+    // All the vaccines
+    let availableVaccines = [
+      "redVaccine",
+      "greenVaccine",
+      "blueVaccine",
+      "orangeVaccine"
+    ];
 
-        function shuffle(arr) {
-          const a = [...arr];
-          for (let i = a.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [a[i], a[j]] = [a[j], a[i]];
-          }
-          return a;
-        }
+    // All the incorrect labels
+    let availableLabels = [
+      "expire pigpen",
+      "death pigpen",
+      "grave pigpen"
+    ];
 
-        // Each color appears exactly once, in a random slot
-        const shuffledVaccines = shuffle(cabinetVaccines);
-        // Each wrong label appears exactly once too
-        const labelPool = shuffle(wrongLabels);
-        // Which slot (0-3) holds the correct vaccine
-        const rightSlot = Math.floor(Math.random() * 4);
+    // Pick a random slot for the correct vaccine
+    let rightSlot = Math.floor(Math.random() * 4);
 
-        for (let i = 0; i < 4; i++) {
-          document.getElementById("vac" + (i + 1)).src = "overlay/" + shuffledVaccines[i] + ".png";
-          document.getElementById("paper" + (i + 1)).src =
-            "overlay/" + (i === rightSlot ? "survive pigpen" : labelPool.pop()) + ".png";
-        }
+    // This will remember which vaccine is correct
+    let correctVaccine = "";
 
-        // The NAME of the correct vaccine, e.g. "blueVaccine"
-        let correctVaccine = shuffledVaccines[rightSlot];
+    // Go through all 4 vaccine slots
+    for (let i = 0; i < 4; i++) {
+
+      // Pick a random vaccine from the remaining vaccines
+      let randomVaccine = Math.floor(Math.random() * availableVaccines.length);
+
+      // Take that vaccine out of the list
+      let chosenVaccine = availableVaccines.splice(randomVaccine, 1)[0];
+
+      // Put the vaccine image into the correct slot
+      document.getElementById("vac" + (i + 1)).src =
+        "overlay/" + chosenVaccine + ".png";
+
+      // Check if this is the correct slot
+      if (i == rightSlot) {
+
+        // Give this vaccine the correct label
+        document.getElementById("paper" + (i + 1)).src =
+          "overlay/survive pigpen.png";
+
+        // Remember which vaccine is correct
+        correctVaccine = chosenVaccine;
+
+      } else {
+
+        // Pick a random incorrect label
+        let randomLabel = Math.floor(Math.random() * availableLabels.length);
+
+        // Take that label out of the list
+        let chosenLabel = availableLabels.splice(randomLabel, 1)[0];
+
+        // Put the incorrect label into the slot
+        document.getElementById("paper" + (i + 1)).src =
+          "overlay/" + chosenLabel + ".png";
+      }
+    }
   </script>
       <div id="room4-key" class="modal-section hidden">
         <img src="overlay/pigpenkey.webp" alt="Cipher key">
