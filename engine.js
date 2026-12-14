@@ -538,27 +538,21 @@ document.addEventListener("keydown", function (event) {
     return;
   }
 
-  if (key === "e") {
-    // Stops the "e" being typed into a text box that opens
+  if (key === "e" || event.code === "space") {
     event.preventDefault();
+
     const name = getNearbyInteractable();
 
     if (name && currentLayout.onInteract) {
       currentLayout.onInteract(name);
     }
 
-    return;
-  }
-
-  if (event.code === "Space") {
-    event.preventDefault();
-
     if (currentLayout.onAction) {
       currentLayout.onAction();
     }
 
     return;
-  }
+  } 
 
   const direction = keyDirections[key];
 
